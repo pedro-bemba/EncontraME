@@ -1,0 +1,15 @@
+<form class="formulario" action="/auth/registar" method="post">
+  <h2>Criar conta</h2>
+  <label>Nome completo <input name="nome_completo" required maxlength="150"></label>
+  <label>Telefone <input type="tel" name="telefone" required maxlength="20"></label>
+  <label>Email (opcional) <input type="email" name="email"></label>
+  <label>Data de nascimento <input type="date" name="aniversario" required></label>
+  <label>Província
+    <select name="provincia" required>
+      <option value="">Escolha</option>
+      <% provincias.forEach(p => { %><option value="<%= p.id %>"><%= p.nome %></option><% }) %>
+    </select>
+  </label>
+  <label>Palavra-passe <input type="password" name="senha" required minlength="8" autocomplete="new-password"></label>
+  <button class="botao">Registar</button>
+</form>

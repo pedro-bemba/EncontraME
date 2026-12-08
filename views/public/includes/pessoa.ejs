@@ -1,0 +1,10 @@
+<article class="detalhe">
+  <img src="/fotos/<%= encodeURIComponent(pessoa.foto) %>" alt="Foto de <%= pessoa.nome %>">
+  <div>
+    <h1><%= pessoa.nome %> <%= pessoa.sobrenome %></h1>
+    <p><strong>Nascimento:</strong> <%= pessoa.nascimento %></p>
+    <p><strong>Local:</strong> <%= [pessoa.bairro_nome, pessoa.municipio_nome, pessoa.provincia_nome].filter(Boolean).join(', ') %></p>
+    <p><%= pessoa.descricao %></p>
+    <p>Se tiver informações, contacte a polícia.</p>
+  </div>
+</article>

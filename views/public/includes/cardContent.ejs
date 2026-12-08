@@ -1,0 +1,6 @@
+<article class="cartao">
+  <img src="/fotos/<%= encodeURIComponent(item.foto) %>" alt="Foto de <%= item.nome %>">
+  <h3><%= item.nome %> <%= item.sobrenome %></h3>
+  <p><%= item.provincia_nome %></p>
+  <a href="/pessoas/<%= item.id %>">Ver detalhes</a>
+</article>

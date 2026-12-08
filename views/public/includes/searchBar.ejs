@@ -1,1 +1,10 @@
-
+<form class="pesquisa" action="/" method="get">
+  <input type="search" name="q" value="<%= q %>" placeholder="Nome da pessoa" aria-label="Nome">
+  <select name="provincia" aria-label="Província">
+    <option value="">Todas as províncias</option>
+    <% provincias.forEach(p => { %>
+      <option value="<%= p.id %>" <%= String(p.id) === provincia ? 'selected' : '' %>><%= p.nome %></option>
+    <% }) %>
+  </select>
+  <button class="botao">Pesquisar</button>
+</form>

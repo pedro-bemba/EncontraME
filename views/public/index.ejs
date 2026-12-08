@@ -1,12 +1,22 @@
 <!DOCTYPE html>
 <html lang="pt">
-<%- include('includes/head') %>
+<%- include("includes/head") %>
 <body>
-  <%- include('includes/navBar') %>
-  <main>
-    <h1>Encontra-me</h1>
-    <p>Ajude a localizar pessoas desaparecidas.</p>
-  </main>
-  <%- include('includes/footer') %>
+<%- include("includes/navBar") %>
+<%- include('includes/header') %>
+<main>
+  <%- include('includes/carousel') %>
+  <section id="casos">
+    <h2>Pessoas desaparecidas</h2>
+    <%- include('includes/searchBar') %>
+    <div class="grelha">
+      <% pessoas.forEach(item => { %><%- include('includes/cardContent', { item }) %><% }) %>
+    </div>
+    <% if (!pessoas.length) { %><p>Nenhum caso encontrado.</p><% } %>
+  </section>
+  <%- include('includes/comoFunciona') %>
+  <%- include('includes/faq') %>
+</main>
+<%- include("includes/footer") %>
 </body>
 </html>
