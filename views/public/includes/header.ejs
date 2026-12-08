@@ -1,4 +1,6 @@
 <header class="topo">
   <h1>Ajude a trazer alguém de volta a casa</h1>
   <p>Consulte os casos de pessoas desaparecidas em Angola.</p>
+  <p><a class="botao" href="/reportar">Registar pessoa desaparecida</a></p>
+  <% if (!locals.conta) { %><p><small>É necessário entrar na sua conta.</small></p><% } %>
 </header>

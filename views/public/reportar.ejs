@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt">
+<%- include("includes/head") %>
+<body>
+<%- include("includes/navBar") %>
+<main>
+  <% if (erro) { %><p role="alert"><strong><%= erro %></strong></p><% } %>
+  <form class="formulario" action="/reportar" method="post" enctype="multipart/form-data">
+    <h1>Registar pessoa desaparecida</h1>
+    <p>Comunique também o desaparecimento à polícia. A foto e a descrição ficam públicas; não escreva moradas nem contactos.</p>
+    <label>Nome <input name="nome" value="<%= dados.nome %>" required maxlength="100"></label>
+    <label>Sobrenome <input name="sobrenome" value="<%= dados.sobrenome %>" required maxlength="100"></label>
+    <label>BI (opcional, não é publicado) <input name="bi" value="<%= dados.bi %>" maxlength="14"></label>
+    <label>Data de nascimento <input type="date" name="aniversario" value="<%= dados.aniversario %>" required></label>
+    <label>Província
+      <select name="provincia" required>
+        <option value="">Escolha</option>
+        <% provincias.forEach(p => { %><option value="<%= p.id %>" <%= String(p.id) === dados.provincia ? 'selected' : '' %>><%= p.nome %></option><% }) %>
+      </select>
+    </label>
+    <label>A sua relação
+      <select name="relacao" required>
+        <option value="familia">Família</option>
+        <option value="encarregado">Encarregado</option>
+        <option value="outro">Outro</option>
+      </select>
+    </label>
+    <label>Descrição <textarea name="descricao" rows="5" maxlength="2000"><%= dados.descricao %></textarea></label>
+    <label>Foto (JPG ou PNG, até 2 MB) <input type="file" name="foto" accept="image/jpeg,image/png" required></label>
+    <button class="botao">Registar</button>
+  </form>
+</main>
+<%- include("includes/footer") %>
+</body>
+</html>

@@ -3,14 +3,17 @@
 <%- include("includes/head") %>
 <body>
 <%- include("includes/navBar") %>
-<main class="duas">
-  <form class="formulario" action="/auth/entrar" method="post">
-    <h2>Entrar</h2>
-    <label>Telefone <input type="tel" name="telefone" required></label>
-    <label>Palavra-passe <input type="password" name="senha" required autocomplete="current-password"></label>
-    <button class="botao">Entrar</button>
-  </form>
-  <%- include('includes/signUp') %>
+<main>
+  <% if (locals.erro) { %><p role="alert"><strong><%= erro %></strong></p><% } %>
+  <div class="duas">
+    <form class="formulario" action="/auth/entrar" method="post">
+      <h2>Entrar</h2>
+      <label>Telefone <input type="tel" name="telefone" required></label>
+      <label>Palavra-passe <input type="password" name="senha" required autocomplete="current-password"></label>
+      <button class="botao">Entrar</button>
+    </form>
+    <%- include('includes/signUp') %>
+  </div>
 </main>
 <%- include("includes/footer") %>
 </body>

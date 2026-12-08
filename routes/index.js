@@ -1,42 +1,17 @@
 const path = require('path');
 const express = require('express');
-const pessoas = require('../services/pessoas');
-const localizacoes = require('../services/localizacoes');
+const pessoas = require('../controllers/web/pessoas');
+const reportar = require('../controllers/web/reportar');
+const exigirUsuario = require('../middlewares/exigirUsuario');
+const receberFoto = require('../middlewares/receberFoto');
 
 const router = express.Router();
 
 router.use('/fotos', express.static(path.join(__dirname, '..', 'assets', 'uploads', 'fotos')));
-
-router.get('/', async (req, res, next) => {
-  try {
-    res.render('public/index', {
-      titulo: 'Encontra-me',
-      q: String(req.query.q || ''),
-      provincia: String(req.query.provincia || ''),
-      pessoas: await pessoas.pesquisar(req.query),
-      provincias: await localizacoes.provincias(),
-    });
-  } catch (erro) {
-    next(erro);
-  }
-});
-
-router.get('/pessoas/:id', async (req, res, next) => {
-  try {
-    const pessoa = await pessoas.detalhe(req.params.id);
-    if (!pessoa) return next();
-    res.render('public/pessoa', { titulo: `${pessoa.nome} ${pessoa.sobrenome}`, pessoa });
-  } catch (erro) {
-    next(erro);
-  }
-});
-
-router.get('/auth', async (req, res, next) => {
-  try {
-    res.render('public/auth', { titulo: 'Entrar', provincias: await localizacoes.provincias() });
-  } catch (erro) {
-    next(erro);
-  }
-});
+router.get('/', pessoas.inicio);
+router.get('/reportar', exigirUsuario, reportar.formulario);
+// o login é verificado antes de receber o ficheiro
+router.post('/reportar', exigirUsuario, receberFoto, reportar.guardar);
+router.get('/pessoas/:id', pessoas.detalhe);
 
 module.exports = router;

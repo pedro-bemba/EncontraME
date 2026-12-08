@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administração</title><link rel="stylesheet" href="/css/public.css"></head>
+<body>
+<main>
+  <% if (erro) { %><p role="alert"><%= erro %></p><% } %>
+  <form class="formulario" action="/admin/entrar" method="post">
+    <h1>Administração</h1>
+    <label>Email <input type="email" name="email" required></label>
+    <label>Palavra-passe <input type="password" name="senha" required></label>
+    <button class="botao">Entrar</button>
+  </form>
+</main>
+</body>
+</html>

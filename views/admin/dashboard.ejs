@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Painel</title><link rel="stylesheet" href="/css/public.css"></head>
+<body>
+<main>
+  <h1>Casos: <%= estado %></h1>
+  <p><% estados.forEach(e => { %><a href="/admin?estado=<%= encodeURIComponent(e) %>"><%= e %></a> | <% }) %></p>
+  <% casos.forEach(c => { %>
+    <form class="formulario" action="/admin/casos/<%= c.id %>" method="post">
+      <h3><%= c.nome %> <%= c.sobrenome %></h3>
+      <select name="estado">
+        <% estados.forEach(e => { %><option <%= e === c.estado ? 'selected' : '' %>><%= e %></option><% }) %>
+      </select>
+      <input name="observacao" value="<%= c.observacao || '' %>" placeholder="Observação">
+      <button class="botao">Guardar</button>
+    </form>
+  <% }) %>
+  <% if (!casos.length) { %><p>Sem casos.</p><% } %>
+  <form action="/auth/sair" method="post"><button>Sair</button></form>
+</main>
+</body>
+</html>
