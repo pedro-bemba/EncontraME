@@ -72,9 +72,10 @@ main > section + section{margin-top:4.5rem}
 [role="alert"]{background:var(--rosa);color:var(--vermelho-escuro);border-left:4px solid var(--vermelho);padding:.85rem 1rem;border-radius:var(--raio-pequeno);margin:0 0 1.5rem}
 
 /* ---------- Carrossel ---------- */
-.topo + main .carrossel{margin-top:-6rem}
+.topo + main .carrossel--avisos{margin-top:-6rem}
 .carrossel{position:relative;z-index:1}
-.carrossel-pista{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:var(--raio);box-shadow:var(--sombra-forte)}
+.carrossel-pista{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.carrossel--avisos .carrossel-pista{border-radius:var(--raio);box-shadow:var(--sombra-forte)}
 .carrossel-pista::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;scroll-snap-align:start;display:flex;align-items:center;gap:1.75rem;min-height:220px;padding:2.25rem clamp(1.5rem,5vw,3.5rem);color:#fff}
 .slide--vermelho{background:linear-gradient(135deg,#c8261b,#8f1a12)}
@@ -88,6 +89,18 @@ main > section + section{margin-top:4.5rem}
 .slide .botao{margin-top:1.1rem}
 .carrossel-controlos{display:none;align-items:center;justify-content:center;gap:.6rem;margin-top:1rem}
 .carrossel--js .carrossel-controlos{display:flex}
+.carrossel--estatico .carrossel-controlos{display:none}
+
+/* carrossel de pessoas: 4 cartões por página, 2 em ecrãs estreitos, 1 no telemóvel */
+.carrossel--pessoas{--por-pagina:4;--espaco:1.25rem}
+.carrossel--pessoas .carrossel-pista{gap:var(--espaco);margin:0 -.5rem;padding:.5rem .5rem 1.25rem;scroll-padding-inline:.5rem}
+.carrossel--pessoas .cartao{flex:0 0 calc((100% - (var(--por-pagina) - 1) * var(--espaco)) / var(--por-pagina));scroll-snap-align:start}
+.carrossel--pessoas .carrossel-controlos{margin-top:.25rem}
+@media (max-width:760px){.carrossel--pessoas{--por-pagina:2}}
+@media (max-width:480px){
+  .carrossel--pessoas{--por-pagina:1}
+  .carrossel--pessoas .carrossel-pontos{display:none}
+}
 .carrossel-botao{display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid var(--borda);border-radius:50%;background:#fff;color:var(--azul);cursor:pointer;transition:background .2s,border-color .2s}
 .carrossel-botao:hover{background:#eef2f6;border-color:#c5ced8}
 .carrossel-botao svg{width:20px;height:20px;fill:currentColor}

@@ -12,9 +12,18 @@
       <p>Pesquise pelo nome ou filtre por província.</p>
     </div>
     <%- include('includes/searchBar') %>
-    <div class="grelha">
-      <% pessoas.forEach(item => { %><%- include('includes/cardContent', { item }) %><% }) %>
-    </div>
+    <% if (pessoas.length > 4 && !q && !provincia) { %>
+      <div class="carrossel carrossel--pessoas" data-carrossel data-rotulo="a página" data-intervalo="5000" aria-roledescription="carrossel" aria-label="Pessoas desaparecidas">
+        <div class="carrossel-pista">
+          <% pessoas.forEach(item => { %><%- include('includes/cardContent', { item }) %><% }) %>
+        </div>
+        <%- include('includes/carrosselControlos', { anterior: 'Pessoas anteriores', seguinte: 'Pessoas seguintes' }) %>
+      </div>
+    <% } else { %>
+      <div class="grelha">
+        <% pessoas.forEach(item => { %><%- include('includes/cardContent', { item }) %><% }) %>
+      </div>
+    <% } %>
     <% if (!pessoas.length) { %><p class="vazio">Nenhum caso encontrado.</p><% } %>
   </section>
   <%- include('includes/policia') %>
@@ -22,5 +31,6 @@
   <%- include('includes/faq') %>
 </main>
 <%- include("includes/footer") %>
+<script src="/js/carrossel.js" defer></script>
 </body>
 </html>
