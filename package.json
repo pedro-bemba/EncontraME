@@ -19,6 +19,6 @@
     "mysql2": "^3.26.1"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "nodemon": "^3.1.11"
   }
 }
