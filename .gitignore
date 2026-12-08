@@ -1,0 +1,27 @@
+# dependências
+node_modules/
+
+# segredos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# logs e temporários
+logs/
+*.log
+tmp/
+coverage/
+
+# cópias da base de dados
+backups/
+*.dump
+*.sql.gz
+
+# sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
