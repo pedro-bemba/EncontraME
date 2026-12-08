@@ -1,72 +1,39 @@
-# Gera os ícones do site a partir de dois originais:
-#   assets/images/logo/icone.svg     → favicon, ícones de iOS e Android, marca das páginas
-#   assets/images/logo/original.png  → logótipo completo do rodapé (logo.webp)
-# Requer Python 3, Pillow (pip install pillow) e Google Chrome ou Chromium.
+# Gera os ícones (favicon, iOS, Android) e o logótipo das páginas a partir de
+# assets/images/logo/original.png. Requer Python 3 e Pillow (pip install pillow).
 # Uso, na raiz do projeto: python3 scripts/gerar_icones.py
-# Depois aumente "v" em views/partials/favicon.ejs e em assets/images/favicon/site.webmanifest.
-import io, shutil, subprocess, tempfile
-from pathlib import Path
-from PIL import Image
+# Depois aumente "v" em views/partials/favicon.ejs e em site.webmanifest.
+from PIL import Image, ImageDraw
+AZUL=(15,42,67,255)
+src=Image.open('assets/images/logo/original.png').convert('RGBA')
 
-RAIZ = Path(__file__).resolve().parent.parent
-LOGO = RAIZ / 'assets/images/logo'
-FAVICON = RAIZ / 'assets/images/favicon'
-AZUL = (15, 42, 67, 255)
-LADO = 1024
-
-CHROME = next((c for c in ('google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser') if shutil.which(c)), None)
-if not CHROME:
-    raise SystemExit('É preciso o Google Chrome ou o Chromium para converter o SVG.')
-
-
-def rasterizar(svg: str) -> Image.Image:
-    """converte o SVG num PNG de LADO×LADO com fundo transparente"""
-    with tempfile.TemporaryDirectory() as pasta:
-        pasta = Path(pasta)
-        (pasta / 'icone.svg').write_text(svg)
-        (pasta / 'pagina.html').write_text(
-            f'<html><body style="margin:0;background:transparent">'
-            f'<img src="icone.svg" width="{LADO}" height="{LADO}"></body></html>')
-        subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--no-sandbox', '--hide-scrollbars',
-                        f'--user-data-dir={pasta / "perfil"}', '--default-background-color=00000000',
-                        f'--window-size={LADO},{LADO}', f'--screenshot={pasta / "icone.png"}',
-                        (pasta / 'pagina.html').as_uri()],
-                       check=True, capture_output=True)
-        return Image.open(pasta / 'icone.png').convert('RGBA').copy()
-
-
-def reduzir(img, lado):
-    return img.resize((lado, lado), Image.LANCZOS)
-
-
-svg = (LOGO / 'icone.svg').read_text()
-arredondado = rasterizar(svg)
-# iOS e Android aplicam a sua própria máscara: fundo quadrado, sem cantos
-quadrado = rasterizar(svg.replace('rx="14"', 'rx="0"'))
-# Android (maskable): a marca tem de caber no círculo central de 80%
-maskable = rasterizar(svg.replace('rx="14"', 'rx="0"')
-                      .replace('<g id="marca">', '<g id="marca" transform="translate(32 32) scale(.76) translate(-32 -32)">'))
-
-shutil.copyfile(LOGO / 'icone.svg', FAVICON / 'favicon.svg')
-reduzir(arredondado, 96).save(FAVICON / 'favicon-96x96.png', optimize=True)
-reduzir(arredondado, 256).save(FAVICON / 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
-reduzir(quadrado, 180).convert('RGB').save(FAVICON / 'apple-touch-icon.png', optimize=True)
-for lado in (192, 512):
-    reduzir(maskable, lado).convert('RGB').save(FAVICON / f'web-app-manifest-{lado}x{lado}.png', optimize=True)
-
-# logótipo completo: composto sobre o azul do site, sem as manchas escuras do recorte original
-original = Image.open(LOGO / 'original.png').convert('RGBA')
-base = Image.new('RGBA', original.size, AZUL)
-base.alpha_composite(original)
-px = base.load()
+# compõe sobre o azul e apaga as manchas escuras deixadas pelo recorte do fundo
+base=Image.new('RGBA',src.size,AZUL); base.alpha_composite(src)
+px=base.load()
 for y in range(base.size[1]):
     for x in range(base.size[0]):
-        r, g, b, _ = px[x, y]
-        if r + g + b < 150:
-            px[x, y] = AZUL
-logo = base.crop((112, 0, 912, 745))
-fundo = Image.new('RGBA', (round(800 / .94),) * 2, AZUL)
-fundo.alpha_composite(logo, ((fundo.size[0] - 800) // 2, (fundo.size[1] - 745) // 2))
-reduzir(fundo, 360).convert('RGB').save(LOGO / 'logo.webp', quality=90, method=6)
+        r,g,b,_=px[x,y]
+        if r+g+b<150: px[x,y]=AZUL
 
-print('Ícones gerados.')
+def quadrado(img, conteudo):
+    w,h=img.size; lado=round(max(w,h)/conteudo)
+    q=Image.new('RGBA',(lado,lado),AZUL); q.alpha_composite(img,((lado-w)//2,(lado-h)//2)); return q
+
+def arredondar(img, raio):
+    m=Image.new('L',img.size,0); ImageDraw.Draw(m).rounded_rectangle((0,0,img.size[0]-1,img.size[1]-1),radius=round(img.size[0]*raio),fill=255)
+    out=img.copy(); out.putalpha(m); return out
+
+emblema=base.crop((194,0,806,612))
+logo=base.crop((112,0,912,745))
+
+quadrado(emblema,0.90).resize((192,192),Image.LANCZOS).convert('RGB').save('assets/images/logo/emblema.webp',quality=90,method=6)
+quadrado(logo,0.94).resize((360,360),Image.LANCZOS).convert('RGB').save('assets/images/logo/logo.webp',quality=90,method=6)
+
+F='assets/images/favicon/'
+tab=arredondar(quadrado(emblema,0.92),0.2)
+tab.resize((96,96),Image.LANCZOS).save(F+'favicon-96x96.png',optimize=True)
+tab.resize((256,256),Image.LANCZOS).save(F+'favicon.ico',sizes=[(16,16),(32,32),(48,48)])
+quadrado(emblema,0.80).resize((180,180),Image.LANCZOS).convert('RGB').save(F+'apple-touch-icon.png',optimize=True)
+mask=quadrado(emblema,0.62)
+for lado in (192,512):
+    mask.resize((lado,lado),Image.LANCZOS).convert('RGB').save(F+f'web-app-manifest-{lado}x{lado}.png',optimize=True)
+print('ok')
