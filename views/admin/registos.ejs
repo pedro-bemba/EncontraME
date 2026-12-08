@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt">
+<%- include('includes/head') %>
+<body class="admin">
+<%- include('includes/sideBar') %>
+<div class="admin-principal">
+  <%- include('includes/header', { cabecalho: 'Segurança e registos' }) %>
+  <main class="admin-main">
+    <section class="kpis" aria-label="Últimas 24 horas">
+      <div class="kpi <%= seguranca24h.criticos ? 'kpi--critico' : '' %>"><p>Alertas críticos (24 h)</p><strong><%= seguranca24h.criticos %></strong></div>
+      <div class="kpi"><p>Logins falhados (24 h)</p><strong><%= seguranca24h.falhas %></strong></div>
+      <div class="kpi"><p>Bloqueios automáticos (24 h)</p><strong><%= seguranca24h.bloqueios %></strong></div>
+      <div class="kpi <%= bloqueados.length ? 'kpi--andamento' : '' %>"><p>IPs bloqueados agora</p><strong><%= bloqueados.length %></strong></div>
+    </section>
+
+    <div class="seguranca-grelha">
+      <section class="painel-bloco">
+        <h2>Proteções automáticas ativas</h2>
+        <ul class="regras">
+          <li><strong>Força bruta por IP:</strong> <%= regras.falhasPorIp.limite %> logins falhados em <%= regras.falhasPorIp.minutos %> min bloqueiam o IP.</li>
+          <li><strong>Ataque a uma conta:</strong> <%= regras.falhasPorConta.limite %> falhas na mesma conta em <%= regras.falhasPorConta.minutos %> min bloqueiam essa conta, mesmo vindas de IPs diferentes.</li>
+          <li><strong>Sessão roubada:</strong> se uma sessão de agente for usada noutro browser, é encerrada de imediato.</li>
+          <li><strong>Senha errada no perfil:</strong> <%= regras.senhaErradaNoPerfil.limite %> tentativas em <%= regras.senhaErradaNoPerfil.minutos %> min encerram a sessão.</li>
+          <li><strong>Alterações em massa:</strong> <%= regras.alteracoesEmMassa.limite %> casos alterados em <%= regras.alteracoesEmMassa.minutos %> min encerram a sessão do agente.</li>
+          <li><strong>Acesso indevido:</strong> cidadãos com sessão que tentam abrir a área da polícia ficam registados.</li>
+        </ul>
+      </section>
+      <section class="painel-bloco">
+        <h2>IPs bloqueados neste momento</h2>
+        <% if (bloqueados.length) { %>
+          <ul class="bloqueados">
+            <% bloqueados.forEach(b => { %><li><code><%= b.ip %></code><span><%= b.tentativas %> tentativas · última às <%= b.ultima %></span></li><% }) %>
+          </ul>
+          <p class="nota">O bloqueio termina sozinho quando as tentativas ficam mais antigas do que <%= regras.falhasPorIp.minutos %> minutos.</p>
+        <% } else { %>
+          <p class="nota">Nenhum IP bloqueado.</p>
+        <% } %>
+      </section>
+    </div>
+
+    <section class="painel-bloco">
+      <div class="registos-topo">
+        <h2>Registos</h2>
+        <form class="admin-filtros" action="/admin/registos" method="get">
+          <select name="gravidade" aria-label="Gravidade">
+            <option value="">Todas as gravidades</option>
+            <% [['critico', 'Crítico'], ['aviso', 'Aviso'], ['info', 'Info']].forEach(([v, t]) => { %><option value="<%= v %>" <%= v === gravidade ? 'selected' : '' %>><%= t %></option><% }) %>
+          </select>
+          <select name="tipo" aria-label="Evento">
+            <option value="">Todos os eventos</option>
+            <% Object.entries(tipos).forEach(([v, t]) => { %><option value="<%= v %>" <%= v === tipo ? 'selected' : '' %>><%= t %></option><% }) %>
+          </select>
+          <button class="botao">Filtrar</button>
+        </form>
+      </div>
+      <p class="nota">A mostrar os <%= registos.length %> registos mais recentes (máximo 200).</p>
+      <%- include('includes/auditLogs') %>
+    </section>
+  </main>
+</div>
+</body>
+</html>

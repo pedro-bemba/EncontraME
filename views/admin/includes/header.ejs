@@ -1,0 +1,22 @@
+<header class="admin-topo">
+  <div>
+    <p class="admin-saudacao"><%= agente ? `Olá, agente ${agente.nome}` : 'Olá' %></p>
+    <h1><%= cabecalho %></h1>
+  </div>
+  <% if (pagina === 'casos') { %>
+    <form class="admin-filtros" action="/admin" method="get">
+      <input type="hidden" name="estado" value="<%= estado %>">
+      <input type="search" name="q" value="<%= q %>" placeholder="Pesquisar por nome" aria-label="Nome">
+      <select name="provincia" aria-label="Província">
+        <option value="">Todas as províncias</option>
+        <% provincias.forEach(p => { %><option value="<%= p.id %>" <%= String(p.id) === provincia ? 'selected' : '' %>><%= p.nome %></option><% }) %>
+      </select>
+      <button class="botao">Filtrar</button>
+    </form>
+  <% } %>
+</header>
+<% if (seguranca24h.criticos && pagina !== 'registos') { %>
+  <a class="alerta-seguranca" href="/admin/registos?gravidade=critico">
+    <strong><%= seguranca24h.criticos %> alerta<%= seguranca24h.criticos === 1 ? '' : 's' %> de segurança</strong> nas últimas 24 horas. Ver registos →
+  </a>
+<% } %>

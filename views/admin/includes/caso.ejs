@@ -1,0 +1,45 @@
+<article class="caso" id="caso-<%= c.id %>">
+  <img class="caso-foto" src="/fotos/<%= encodeURIComponent(c.foto) %>" alt="Foto de <%= c.nome %>" loading="lazy">
+  <div class="caso-info">
+    <div class="caso-cabecalho">
+      <h2><%= c.nome %> <%= c.sobrenome %></h2>
+      <span class="caso-id">#<%= c.id %></span>
+      <span class="estado estado--<%= c.estado.replace(/ /g, '-') %>"><%= c.estado %></span>
+      <% if (c.estado === 'em andamento') { %>
+        <span class="caso-dias <%= c.dias >= 7 ? 'caso-dias--alerta' : '' %>"><%= c.dias === 0 ? 'Aberto hoje' : `Há ${c.dias} dia${c.dias === 1 ? '' : 's'}` %></span>
+      <% } %>
+    </div>
+    <dl class="caso-dados">
+      <div><dt>Idade</dt><dd><%= c.idade %> anos</dd></div>
+      <div><dt>Província</dt><dd><%= c.provincia_nome %></dd></div>
+      <div><dt>BI</dt><dd><%= c.bi || '—' %></dd></div>
+      <div><dt>Aberto em</dt><dd><%= c.aberto_em %></dd></div>
+      <div><dt>Reportado por</dt><dd><%= c.reportado_por %> (<%= { familia: 'família', encarregado: 'encarregado', outro: 'outro' }[c.relacao] %>)</dd></div>
+      <div><dt>Telefone</dt><dd><a href="tel:<%= c.reportado_telefone.replace(/[^\d+]/g, '') %>"><%= c.reportado_telefone %></a></dd></div>
+    </dl>
+    <% if (c.descricao) { %>
+      <details class="caso-descricao"><summary>Descrição</summary><p><%= c.descricao %></p></details>
+    <% } %>
+    <% if (c.agente) { %>
+      <p class="caso-ultima">
+        Última atualização por <strong><%= c.agente %></strong> (NIP <%= c.agente_nip %>) em <%= c.atualizado_em %>
+        <% if (c.observacao) { %><br><q><%= c.observacao %></q><% } %>
+      </p>
+    <% } else { %>
+      <p class="caso-ultima caso-ultima--novo">Ainda sem agente atribuído.</p>
+    <% } %>
+  </div>
+  <form class="caso-acao" action="/admin/casos/<%= c.id %>" method="post">
+    <input type="hidden" name="voltar" value="<%= estado %>">
+    <label>Estado
+      <select name="estado">
+        <% estados.forEach(e => { %><option value="<%= e %>" <%= e === c.estado ? 'selected' : '' %>><%= e[0].toUpperCase() + e.slice(1) %></option><% }) %>
+      </select>
+    </label>
+    <label>Observação
+      <textarea name="observacao" rows="3" maxlength="2000" placeholder="Diligências, pistas, contactos feitos…"><%= c.observacao || '' %></textarea>
+    </label>
+    <button class="botao">Guardar</button>
+    <% if (c.estado === 'em andamento') { %><a class="caso-publico" href="/pessoas/<%= c.pessoa %>" target="_blank" rel="noopener">Ver página pública</a><% } %>
+  </form>
+</article>

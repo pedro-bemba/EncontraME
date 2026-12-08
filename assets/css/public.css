@@ -51,12 +51,17 @@ a{color:var(--azul-2)}
 /* ---------- Topo (hero) ---------- */
 .topo{position:relative;overflow:hidden;padding:5rem 5% 7.5rem;color:#fff;text-align:center;background:radial-gradient(circle at 15% 20%,rgba(255,255,255,.1),transparent 35%),radial-gradient(circle at 85% 80%,rgba(200,38,27,.35),transparent 40%),linear-gradient(135deg,var(--azul),var(--azul-2))}
 .topo-conteudo{max-width:760px;margin:auto}
-.topo-selo{display:inline-block;padding:.3rem .9rem;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);font-size:.85rem;font-weight:600;letter-spacing:.02em}
+.topo-selo{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .9rem;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);font-size:.85rem;font-weight:600;letter-spacing:.02em}
 .topo h1{color:#fff;font-size:clamp(2rem,5vw,3.3rem);margin:1.2rem auto 1rem;letter-spacing:-.025em}
 .topo p{color:#d6e2ee;font-size:1.15rem;margin:0 auto;max-width:60ch}
 .topo-acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem;margin-top:2rem}
 .topo .topo-nota{margin-top:1.25rem;font-size:.9rem;color:#a9bdd0}
 .topo-nota a{color:#fff}
+.topo-selo svg{width:16px;height:16px;fill:#7dd3a8}
+.topo-numeros{display:flex;justify-content:center;flex-wrap:wrap;gap:1rem 3rem;margin:2.5rem 0 0}
+.topo-numeros div{display:flex;flex-direction:column-reverse;align-items:center}
+.topo-numeros dt{font-size:.85rem;color:#a9bdd0}
+.topo-numeros dd{margin:0;font-size:2rem;font-weight:800;line-height:1.1;color:#fff}
 
 /* ---------- Layout ---------- */
 main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:2rem 1.25rem 4rem}
@@ -125,9 +130,23 @@ input[type="file"]{padding:.55rem;background:var(--fundo)}
 .etiqueta{display:inline-block;background:var(--rosa);color:var(--vermelho);border-radius:99px;padding:.2rem .75rem;font-size:.78rem;font-weight:700;letter-spacing:.02em}
 .vazio{padding:2.5rem 1rem;text-align:center;color:var(--suave);background:#fff;border:2px dashed var(--borda);border-radius:var(--raio)}
 
+/* ---------- Parceria com a polícia ---------- */
+.policia{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:2rem;align-items:center;padding:clamp(1.5rem,4vw,2.75rem);border-radius:var(--raio);background:linear-gradient(135deg,var(--azul),var(--azul-2));color:#d6e2ee}
+.policia h2{color:#fff;font-size:clamp(1.5rem,3vw,2rem);margin:.75rem 0}
+.policia-texto p{margin:0}
+.etiqueta--azul{background:rgba(255,255,255,.14);color:#fff}
+.policia-lista{list-style:none;margin:0;padding:0;display:grid;gap:.9rem}
+.policia-lista li{display:flex;gap:1rem;align-items:flex-start;padding:1rem 1.1rem;border-radius:var(--raio-pequeno);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.policia-lista h3{color:#fff;font-size:1.05rem;margin:0 0 .2rem}
+.policia-lista p{margin:0;font-size:.95rem}
+.policia-icone{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:rgba(125,211,168,.15)}
+.policia-icone svg{width:22px;height:22px;fill:#7dd3a8}
+@media (max-width:760px){.policia{grid-template-columns:1fr}}
+
 /* ---------- Como funciona ---------- */
 #como-funciona ol{list-style:none;counter-reset:passo;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.25rem}
-#como-funciona li{counter-increment:passo;background:#fff;border-radius:var(--raio);padding:1.5rem;box-shadow:var(--sombra);font-weight:500}
+#como-funciona li{counter-increment:passo;background:#fff;border-radius:var(--raio);padding:1.5rem;box-shadow:var(--sombra);color:var(--suave)}
+#como-funciona li strong{display:block;color:var(--azul);font-size:1.05rem;margin-bottom:.25rem}
 #como-funciona li::before{content:counter(passo);display:grid;place-items:center;width:2.5rem;height:2.5rem;margin-bottom:.9rem;border-radius:12px;background:var(--rosa);color:var(--vermelho);font-weight:800;font-size:1.1rem}
 
 /* ---------- Perguntas ---------- */
@@ -144,6 +163,7 @@ details p{margin:0;padding:0 1.25rem 1.2rem;color:var(--suave)}
 .duas .formulario{max-width:none}
 .formulario h1,.formulario h2{margin:0}
 .formulario > p{margin:0;color:var(--suave)}
+.formulario > [role="alert"]{color:var(--vermelho-escuro)}
 .formulario label{display:grid;gap:.35rem;font-weight:600;font-size:.95rem}
 .formulario .linha{display:flex;gap:.6rem;align-items:flex-start;font-weight:400}
 .formulario .botao{justify-self:start;margin-top:.25rem}
@@ -156,9 +176,9 @@ details p{margin:0;padding:0 1.25rem 1.2rem;color:var(--suave)}
 .info{flex:1 1 300px}
 .info h1{font-size:clamp(1.75rem,4vw,2.4rem);margin:.6rem 0 1.25rem}
 .info h2{font-size:1.2rem;margin:1.5rem 0 .5rem}
-dl{display:grid;grid-template-columns:auto 1fr;gap:.6rem 1.5rem;margin:0;padding:1rem 1.25rem;background:var(--fundo);border-radius:var(--raio-pequeno)}
-dt{font-weight:600;color:var(--suave)}
-dd{margin:0;font-weight:500}
+.info dl{display:grid;grid-template-columns:auto 1fr;gap:.6rem 1.5rem;margin:0;padding:1rem 1.25rem;background:var(--fundo);border-radius:var(--raio-pequeno)}
+.info dt{font-weight:600;color:var(--suave)}
+.info dd{margin:0;font-weight:500}
 .contacto{margin-top:1.75rem;padding:1.25rem 1.5rem;background:var(--rosa);border-radius:var(--raio-pequeno)}
 .contacto h2{margin-top:0}
 .contacto p{margin:.4rem 0}
@@ -169,6 +189,7 @@ dd{margin:0;font-weight:500}
 .rodape-conteudo p{margin:.25rem 0;max-width:46ch}
 .rodape-marca{color:#fff;font-weight:800;font-size:1.15rem}
 .rodape-aviso{font-size:.9rem}
+.rodape a{color:#fff}
 .rodape-copy{max-width:1120px;margin:2rem auto 0;padding-top:1.25rem;border-top:1px solid rgba(255,255,255,.12);font-size:.85rem}
 
 /* ---------- Telemóvel ---------- */

@@ -16,4 +16,17 @@ async function autenticar(email, senha) {
   return Administradores.procurarPorId(conta.id);
 }
 
-module.exports = { registar, autenticar };
+async function senhaCorreta(id, senha) {
+  const guardada = await Administradores.senhaDe(id);
+  return Boolean(guardada) && conferir(String(senha || ''), guardada);
+}
+
+async function alterarSenha(id, nova, confirmacao) {
+  if (String(nova || '').length < 12) {
+    throw new ErroDeValidacao('A nova palavra-passe deve ter pelo menos 12 caracteres.');
+  }
+  if (nova !== confirmacao) throw new ErroDeValidacao('A confirmação não coincide com a nova palavra-passe.');
+  await Administradores.atualizar(id, { senha: await gerarHash(String(nova)) });
+}
+
+module.exports = { registar, autenticar, senhaCorreta, alterarSenha };

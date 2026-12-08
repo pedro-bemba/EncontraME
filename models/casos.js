@@ -3,13 +3,39 @@ const base = require('./base')('casos', ['pessoa', 'admin', 'estado', 'observaca
 
 module.exports = {
   ...base,
-  async listarPorEstado(estado) {
-    const [linhas] = await db.query(
-      `select c.id, c.estado, c.observacao, c.admin, c.criado_em, p.id as pessoa, p.nome, p.sobrenome
-       from casos c join pessoas p on p.id = c.pessoa
-       where c.estado = ? order by c.criado_em desc`,
-      [estado]
-    );
+  // só para agentes autenticados: inclui BI e o contacto de quem registou
+  async listarPorEstado(estado, { q = '', provincia = '' } = {}) {
+    let sql = `
+      select c.id, c.estado, c.observacao,
+             date_format(c.criado_em, '%d/%m/%Y %H:%i') as aberto_em,
+             date_format(c.atualizado_em, '%d/%m/%Y %H:%i') as atualizado_em,
+             timestampdiff(day, c.criado_em, now()) as dias,
+             p.id as pessoa, p.nome, p.sobrenome, p.foto, p.bi, p.descricao, p.relacao,
+             timestampdiff(year, p.aniversario, curdate()) as idade,
+             pr.nome as provincia_nome,
+             u.nome_completo as reportado_por, u.telefone as reportado_telefone,
+             concat(a.nome, ' ', a.sobrenome) as agente, a.nip as agente_nip
+      from casos c
+      join pessoas p on p.id = c.pessoa
+      join provincias pr on pr.id = p.provincia
+      join usuarios u on u.id = p.usuario
+      left join administradores a on a.id = c.admin
+      where c.estado = ?`;
+    const valores = [estado];
+    if (q) {
+      sql += " and concat(p.nome, ' ', p.sobrenome) like ?";
+      valores.push(`%${q}%`);
+    }
+    if (provincia) {
+      sql += ' and p.provincia = ?';
+      valores.push(provincia);
+    }
+    const [linhas] = await db.query(`${sql} order by c.criado_em desc limit 100`, valores);
     return linhas;
+  },
+
+  async contarPorEstado() {
+    const [linhas] = await db.query('select estado, count(*) as total from casos group by estado');
+    return Object.fromEntries(linhas.map((l) => [l.estado, Number(l.total)]));
   },
 };

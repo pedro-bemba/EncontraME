@@ -1,0 +1,36 @@
+<aside class="lateral">
+  <a class="lateral-marca" href="/admin">
+    <span class="marca-icone" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5 3.8 9.7 9 10 5.2-.3 9-5 9-10V6l-9-4Z"/></svg>
+    </span>
+    <span>Encontra-me<small>Área da polícia</small></span>
+  </a>
+  <nav class="lateral-nav" aria-label="Navegação da área da polícia">
+    <p class="lateral-titulo">Casos</p>
+    <% estados.forEach(e => { const ativo = pagina === 'casos' && e === estado; %>
+      <a href="/admin?estado=<%= encodeURIComponent(e) %>" class="<%= ativo ? 'ativo' : '' %>" <%= ativo ? 'aria-current=page' : '' %>>
+        <span class="ponto ponto--<%= e.replace(/ /g, '-') %>"></span>
+        <span><%= rotulos[e] %></span>
+        <span class="contagem"><%= totais[e] %></span>
+      </a>
+    <% }) %>
+    <p class="lateral-titulo">Conta</p>
+    <a href="/admin/perfil" class="<%= pagina === 'perfil' ? 'ativo' : '' %>" <%= pagina === 'perfil' ? 'aria-current=page' : '' %>>
+      <svg class="lateral-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z"/></svg>
+      <span>O meu perfil</span>
+    </a>
+    <a href="/admin/registos" class="<%= pagina === 'registos' ? 'ativo' : '' %>" <%= pagina === 'registos' ? 'aria-current=page' : '' %>>
+      <svg class="lateral-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6c0 5 3.8 9.7 9 10 5.2-.3 9-5 9-10V6l-9-4Zm1 15h-2v-2h2v2Zm0-4h-2V7h2v6Z"/></svg>
+      <span>Segurança</span>
+      <% if (seguranca24h.criticos) { %><span class="contagem contagem--alerta" title="Alertas críticos nas últimas 24 h"><%= seguranca24h.criticos %></span><% } %>
+    </a>
+    <a href="/" target="_blank" rel="noopener">
+      <svg class="lateral-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v2h3.6l-9.8 9.8 1.4 1.4L19 6.4V10h2V3h-7ZM5 5h6V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6h-2v6H5V5Z"/></svg>
+      <span>Ver site público</span>
+    </a>
+  </nav>
+  <div class="lateral-fundo">
+    <%- include('profile') %>
+    <form action="/auth/sair" method="post"><button class="botao botao--sair">Terminar sessão</button></form>
+  </div>
+</aside>

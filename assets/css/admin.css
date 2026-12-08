@@ -1,0 +1,170 @@
+/* Área da polícia — usa as variáveis e componentes de public.css */
+
+/* ---------- Layout ---------- */
+body.admin{display:grid;grid-template-columns:268px minmax(0,1fr);min-height:100vh;flex-direction:initial}
+.admin-principal{display:flex;flex-direction:column;min-width:0}
+.admin-main{flex:1;width:100%;max-width:1200px;margin:0;padding:1.5rem clamp(1rem,3vw,2rem) 3rem}
+
+/* ---------- Barra lateral ---------- */
+.lateral{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:1.5rem;padding:1.25rem 1rem;background:var(--azul);color:#b9c8d6;overflow-y:auto}
+.lateral-marca{display:flex;align-items:center;gap:.65rem;padding:.25rem .5rem;color:#fff;text-decoration:none;font-weight:800;font-size:1.1rem;line-height:1.2}
+.lateral-marca small{display:block;font-size:.75rem;font-weight:500;color:#7dd3a8;letter-spacing:.04em;text-transform:uppercase}
+.lateral-marca .marca-icone{background:#1e7a5a}
+.lateral-nav{display:grid;gap:.15rem}
+.lateral-titulo{margin:.75rem .75rem .35rem;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7f97ad}
+.lateral-nav a{display:flex;align-items:center;gap:.65rem;padding:.6rem .75rem;border-radius:var(--raio-pequeno);color:#d6e2ee;text-decoration:none;font-weight:500;transition:background .15s}
+.lateral-nav a:hover{background:rgba(255,255,255,.07)}
+.lateral-nav a.ativo{background:rgba(255,255,255,.12);color:#fff}
+.contagem{margin-left:auto;min-width:1.8rem;padding:.05rem .5rem;border-radius:99px;background:rgba(255,255,255,.1);font-size:.8rem;text-align:center}
+.lateral-fundo{margin-top:auto;display:grid;gap:.75rem}
+.botao--sair{width:100%;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.botao--sair:hover{background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+
+/* ---------- Perfil do agente ---------- */
+.perfil{display:flex;align-items:center;gap:.7rem;padding:.75rem;border-radius:var(--raio-pequeno);background:rgba(255,255,255,.06);color:inherit;text-decoration:none;transition:background .15s}
+.perfil:hover{background:rgba(255,255,255,.1)}
+.perfil-nome,.perfil-nip{display:block;line-height:1.3}
+.perfil-avatar{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:#1e7a5a;color:#fff;font-weight:700;text-transform:uppercase}
+.perfil-nome{color:#fff;font-weight:600}
+.perfil-nip{font-size:.8rem}
+
+/* ---------- Pontos e etiquetas de estado ---------- */
+.ponto{flex:none;width:9px;height:9px;border-radius:50%}
+.ponto--em-andamento,.estado--em-andamento{--cor:#d97706}
+.ponto--resolvido,.estado--resolvido{--cor:#16a34a}
+.ponto--cancelado,.estado--cancelado{--cor:#64748b}
+.ponto--falsamente-reportado,.estado--falsamente-reportado{--cor:#dc2626}
+.ponto--arquivado,.estado--arquivado{--cor:#7c3aed}
+.ponto{background:var(--cor)}
+.estado{display:inline-block;padding:.15rem .65rem;border-radius:99px;font-size:.78rem;font-weight:700;color:var(--cor);background:color-mix(in srgb,var(--cor) 12%,#fff)}
+.estado::first-letter{text-transform:uppercase}
+
+/* ---------- Topo ---------- */
+.admin-topo{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem 2rem;padding:1.5rem clamp(1rem,3vw,2rem);background:#fff;border-bottom:1px solid var(--borda)}
+.admin-topo h1{margin:0;font-size:clamp(1.4rem,2.5vw,1.8rem)}
+.admin-saudacao{margin:0 0 .2rem;color:var(--suave);font-size:.9rem}
+.admin-filtros{display:flex;flex-wrap:wrap;gap:.5rem;flex:1 1 480px;max-width:640px}
+.admin-filtros input{flex:1 1 160px;width:auto;min-width:0}
+.admin-filtros select{flex:1 1 150px;width:auto;min-width:0}
+
+/* ---------- Avisos e KPIs ---------- */
+.aviso{margin:0 0 1.25rem;padding:.8rem 1rem;border-radius:var(--raio-pequeno);background:#e7f6ee;color:#14532d;border-left:4px solid #16a34a;font-weight:500}
+.admin-main > section + section{margin-top:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin-bottom:2rem}
+.kpi{padding:1.1rem 1.25rem;border-radius:var(--raio);background:#fff;box-shadow:var(--sombra);border-top:4px solid var(--borda)}
+.kpi p{margin:0;color:var(--suave);font-size:.9rem;font-weight:500}
+.kpi strong{display:block;margin-top:.25rem;font-size:2rem;line-height:1.1;color:var(--azul)}
+.kpi--andamento{border-top-color:#d97706}
+.kpi--resolvido{border-top-color:#16a34a}
+
+/* ---------- Casos ---------- */
+.casos{display:grid;gap:1rem}
+.casos-resumo{margin:0;color:var(--suave);font-size:.9rem}
+.caso{display:grid;grid-template-columns:112px minmax(0,1fr) minmax(240px,300px);gap:1.25rem;align-items:start;padding:1.25rem;border-radius:var(--raio);background:#fff;box-shadow:var(--sombra)}
+.caso-foto{width:112px;aspect-ratio:1;object-fit:cover;border-radius:var(--raio-pequeno);background:#e6ebf0}
+.caso-cabecalho{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.caso-cabecalho h2{margin:0;font-size:1.2rem}
+.caso-id{color:var(--suave);font-size:.85rem;font-weight:600}
+.caso-dias{padding:.15rem .6rem;border-radius:99px;background:var(--fundo);color:var(--suave);font-size:.78rem;font-weight:600}
+.caso-dias--alerta{background:var(--rosa);color:var(--vermelho)}
+.caso-dados{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:.6rem 1.25rem;margin:.9rem 0 0;padding:0;background:none}
+.caso-dados div{min-width:0}
+.caso-dados dt{font-size:.75rem;font-weight:600;color:var(--suave);text-transform:uppercase;letter-spacing:.04em}
+.caso-dados dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.caso-descricao{margin:.9rem 0 0;box-shadow:none;background:var(--fundo)}
+.caso-descricao summary{padding:.6rem 2.5rem .6rem .9rem;font-size:.9rem}
+.caso-descricao summary::after{right:.9rem}
+.caso-descricao p{padding:0 .9rem .8rem;white-space:pre-line}
+.caso-ultima{margin:.9rem 0 0;padding-top:.75rem;border-top:1px dashed var(--borda);font-size:.88rem;color:var(--suave)}
+.caso-ultima q{color:var(--texto)}
+.caso-ultima--novo{color:#b45309;font-weight:600}
+.caso-acao{display:grid;gap:.7rem;padding:1rem;border-radius:var(--raio-pequeno);background:var(--fundo)}
+.caso-acao label{display:grid;gap:.3rem;font-size:.85rem;font-weight:600}
+.caso-acao .botao{width:100%}
+.caso-publico{font-size:.85rem;text-align:center}
+
+/* ---------- Ícones e alertas ---------- */
+.lateral-icone{flex:none;width:18px;height:18px;fill:currentColor;opacity:.8}
+.contagem--alerta{background:#dc2626;color:#fff;font-weight:700}
+.alerta-seguranca{display:block;margin:0;padding:.75rem clamp(1rem,3vw,2rem);background:#fef2f2;border-bottom:1px solid #fecaca;color:#991b1b;text-decoration:none}
+.alerta-seguranca:hover{background:#fee2e2}
+.kpi--critico{border-top-color:#dc2626}
+.kpi--critico strong{color:#dc2626}
+.kpi--em-andamento{border-top-color:#d97706}
+.kpi--cancelado{border-top-color:#64748b}
+.kpi--falsamente-reportado{border-top-color:#dc2626}
+.kpi--arquivado{border-top-color:#7c3aed}
+.nota{margin:.4rem 0 0;color:var(--suave);font-size:.85rem}
+.nota--topo{margin:-1.25rem 0 2rem}
+
+/* ---------- Blocos de painel ---------- */
+.painel-bloco{padding:1.25rem 1.5rem;border-radius:var(--raio);background:#fff;box-shadow:var(--sombra);min-width:0}
+.painel-bloco h2{margin:0 0 .75rem;font-size:1.15rem}
+.seguranca-grelha{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem;margin-bottom:1.5rem}
+.regras{margin:0;padding-left:1.1rem;display:grid;gap:.45rem;font-size:.92rem}
+.bloqueados{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.bloqueados li{display:flex;justify-content:space-between;gap:1rem;padding:.55rem .8rem;border-radius:8px;background:#fef2f2;font-size:.9rem}
+.registos-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem}
+.registos-topo h2{margin:0}
+.registos-topo .admin-filtros{flex:0 1 560px}
+
+/* ---------- Tabela de registos ---------- */
+.tabela-registos{margin-top:1rem;overflow-x:auto}
+.tabela-registos table{width:100%;border-collapse:collapse;font-size:.88rem}
+.tabela-registos th{padding:.6rem .75rem;text-align:left;font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--suave);border-bottom:2px solid var(--borda)}
+.tabela-registos td{padding:.6rem .75rem;border-bottom:1px solid var(--borda);vertical-align:top}
+.tabela-registos tr.registo--critico td{background:#fef2f2}
+.nowrap{white-space:nowrap}
+.registo-alvo{display:inline-block;margin-left:.25rem;padding:0 .4rem;border-radius:6px;background:var(--fundo);font-size:.8rem;color:var(--suave)}
+.gravidade{display:inline-block;padding:.1rem .55rem;border-radius:99px;font-size:.72rem;font-weight:700}
+.gravidade--critico{background:#dc2626;color:#fff}
+.gravidade--aviso{background:#fef3c7;color:#92400e}
+.gravidade--info{background:#e0ecf7;color:#1d4e75}
+
+/* ---------- Perfil ---------- */
+.perfil-cartao{display:grid;grid-template-columns:auto 1fr;gap:.5rem 1.25rem;align-items:center;margin-bottom:1.5rem;padding:1.5rem;border-radius:var(--raio);background:#fff;box-shadow:var(--sombra)}
+.perfil-avatar--grande{width:72px;height:72px;font-size:1.5rem}
+.perfil-cabecalho h2{margin:0;font-size:1.4rem}
+.perfil-cabecalho p{margin:.2rem 0 0;color:var(--suave)}
+.perfil-dados{grid-column:1 / -1;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--borda)}
+.form-senha{display:grid;gap:.85rem}
+.form-senha label{display:grid;gap:.3rem;font-size:.9rem;font-weight:600}
+.form-senha .botao{justify-self:start}
+.atividade{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}
+.atividade li{display:flex;gap:.75rem;align-items:flex-start;padding:.7rem .8rem;border-radius:var(--raio-pequeno);background:var(--fundo)}
+.atividade li.registo--critico{background:#fef2f2}
+.atividade p{margin:0}
+.atividade .nota{margin-top:.15rem}
+
+/* ---------- Entrada ---------- */
+body.admin-entrar{justify-content:center;background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.08),transparent 40%),linear-gradient(135deg,var(--azul),var(--azul-2))}
+body.admin-entrar main{display:grid;place-items:center;max-width:none;padding:2rem 1rem}
+body.admin-entrar .formulario{width:min(100%,420px);margin:0;box-shadow:var(--sombra-forte)}
+body.admin-entrar .botao{justify-self:stretch}
+.marca-icone--grande{width:52px;height:52px;border-radius:14px;background:#1e7a5a}
+.marca-icone--grande svg{width:28px;height:28px}
+.admin-voltar{font-size:.9rem;text-align:center}
+
+/* ---------- Ecrãs pequenos ---------- */
+@media (max-width:1000px){
+  .caso{grid-template-columns:88px minmax(0,1fr)}
+  .caso-foto{width:88px}
+  .caso-acao{grid-column:1 / -1}
+}
+@media (max-width:820px){
+  body.admin{grid-template-columns:1fr}
+  .lateral{position:static;height:auto;gap:.75rem}
+  .lateral-nav{display:flex;overflow-x:auto;gap:.35rem;scrollbar-width:none}
+  .lateral-nav a{flex:none}
+  .lateral-titulo{display:none}
+  .lateral-fundo{display:flex;align-items:center;justify-content:space-between;margin-top:0}
+  .botao--sair{width:auto}
+}
+@media (max-width:520px){
+  .caso{display:block;padding:1rem}
+  .caso-foto{float:left;width:64px;margin:0 .85rem .5rem 0}
+  .caso-dados{clear:both;padding-top:.5rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .caso-acao{margin-top:1rem}
+  .admin-filtros input{flex-basis:100%}
+  .kpi strong{font-size:1.6rem}
+}

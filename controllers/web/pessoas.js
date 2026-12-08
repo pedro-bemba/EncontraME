@@ -1,13 +1,20 @@
 const pessoas = require('../../services/pessoas');
 const localizacoes = require('../../services/localizacoes');
+const casos = require('../../services/casos');
 
 exports.inicio = async (req, res) => {
+  const [lista, provincias, totais] = await Promise.all([
+    pessoas.pesquisar(req.query),
+    localizacoes.provincias(),
+    casos.contar(),
+  ]);
   res.render('public/index', {
     titulo: 'Encontra-me',
     q: String(req.query.q || ''),
     provincia: String(req.query.provincia || ''),
-    pessoas: await pessoas.pesquisar(req.query),
-    provincias: await localizacoes.provincias(),
+    pessoas: lista,
+    provincias,
+    totais,
   });
 };
 

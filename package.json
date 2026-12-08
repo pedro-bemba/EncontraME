@@ -6,7 +6,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node main.js",
-    "dev": "nodemon -e js,json,ejs main.js"
+    "dev": "nodemon -e js,json,ejs main.js",
+    "seed:demo": "node seeds/pessoas.js && node seeds/casos.js"
   },
   "keywords": [],
   "author": "",

@@ -1,14 +1,19 @@
 <!DOCTYPE html>
 <html lang="pt">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administração</title><link rel="stylesheet" href="/css/public.css"></head>
-<body>
+<%- include('includes/head', { titulo: 'Entrar' }) %>
+<body class="admin-entrar">
 <main>
-  <% if (erro) { %><p role="alert"><%= erro %></p><% } %>
   <form class="formulario" action="/admin/entrar" method="post">
-    <h1>Administração</h1>
-    <label>Email <input type="email" name="email" required></label>
-    <label>Palavra-passe <input type="password" name="senha" required></label>
+    <span class="marca-icone marca-icone--grande" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5 3.8 9.7 9 10 5.2-.3 9-5 9-10V6l-9-4Z"/></svg>
+    </span>
+    <h1>Área reservada à polícia</h1>
+    <p>Acesso exclusivo para agentes autorizados. O agente que atualiza um caso fica identificado nesse caso.</p>
+    <% if (erro) { %><p role="alert"><%= erro %></p><% } %>
+    <label>Email institucional <input type="email" name="email" required autocomplete="username"></label>
+    <label>Palavra-passe <input type="password" name="senha" required autocomplete="current-password"></label>
     <button class="botao">Entrar</button>
+    <a class="admin-voltar" href="/">← Voltar ao site público</a>
   </form>
 </main>
 </body>
