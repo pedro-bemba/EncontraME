@@ -1,5 +1,56 @@
-<section class="carrossel" aria-label="Avisos">
-  <article><h3>Viu alguém?</h3><p>Informe a polícia do local e da hora.</p></article>
-  <article><h3>Alguém desapareceu?</h3><p>Comunique de imediato às autoridades, sem esperar.</p></article>
-  <article><h3>Partilhe com cuidado</h3><p>Confirme que o caso continua aberto antes de partilhar.</p></article>
+<section class="carrossel" data-carrossel aria-roledescription="carrossel" aria-label="Avisos importantes">
+  <div class="carrossel-pista" tabindex="0">
+    <article class="slide slide--vermelho" aria-roledescription="slide" aria-label="1 de 4">
+      <span class="slide-icone" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
+      </span>
+      <div class="slide-texto">
+        <h3>Alguém desapareceu?</h3>
+        <p>Comunique de imediato às autoridades, sem esperar. Depois registe o caso aqui com uma foto recente.</p>
+        <a class="botao botao--claro" href="/reportar">Registar caso</a>
+      </div>
+    </article>
+    <article class="slide slide--azul" aria-roledescription="slide" aria-label="2 de 4">
+      <span class="slide-icone" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.7 9.3 1.5 12c1.2 2.7 5 7 10.5 7s9.3-4.3 10.5-7C21.3 9.3 17.5 5 12 5Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm0-6a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg>
+      </span>
+      <div class="slide-texto">
+        <h3>Viu alguém?</h3>
+        <p>Informe a polícia do local e da hora em que viu a pessoa. Na página do caso encontra o contacto da família.</p>
+        <a class="botao botao--claro" href="#casos">Ver casos</a>
+      </div>
+    </article>
+    <article class="slide slide--verde" aria-roledescription="slide" aria-label="3 de 4">
+      <span class="slide-icone" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7c0 .3 0 .5.1.8L8.4 11.2a3 3 0 1 0 0 3.6l6.7 3.4A3 3 0 1 0 18 16Z"/></svg>
+      </span>
+      <div class="slide-texto">
+        <h3>Partilhe com cuidado</h3>
+        <p>Confirme que o caso continua aberto antes de partilhar. Partilhe o link da página, não fotos editadas.</p>
+      </div>
+    </article>
+    <article class="slide slide--laranja" aria-roledescription="slide" aria-label="4 de 4">
+      <span class="slide-icone" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5 3.8 9.7 9 10 5.2-.3 9-5 9-10V6l-9-4Zm1 15h-2v-2h2v2Zm0-4h-2V7h2v6Z"/></svg>
+      </span>
+      <div class="slide-texto">
+        <h3>Cuidado com burlas</h3>
+        <p>Nunca peça nem envie dinheiro em troca de informações. Se alguém pedir, avise a polícia.</p>
+      </div>
+    </article>
+  </div>
+  <div class="carrossel-controlos">
+    <button type="button" class="carrossel-botao" data-anterior aria-label="Aviso anterior">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg>
+    </button>
+    <div class="carrossel-pontos"></div>
+    <button type="button" class="carrossel-botao" data-seguinte aria-label="Aviso seguinte">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg>
+    </button>
+    <button type="button" class="carrossel-botao" data-pausa aria-label="Pausar">
+      <svg class="icone-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>
+      <svg class="icone-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+  </div>
 </section>
+<script src="/js/carrossel.js" defer></script>

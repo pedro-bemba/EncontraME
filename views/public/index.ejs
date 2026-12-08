@@ -7,12 +7,15 @@
 <main>
   <%- include('includes/carousel') %>
   <section id="casos">
-    <h2>Pessoas desaparecidas</h2>
+    <div class="secao-titulo">
+      <h2>Pessoas desaparecidas</h2>
+      <p>Pesquise pelo nome ou filtre por província.</p>
+    </div>
     <%- include('includes/searchBar') %>
     <div class="grelha">
       <% pessoas.forEach(item => { %><%- include('includes/cardContent', { item }) %><% }) %>
     </div>
-    <% if (!pessoas.length) { %><p>Nenhum caso encontrado.</p><% } %>
+    <% if (!pessoas.length) { %><p class="vazio">Nenhum caso encontrado.</p><% } %>
   </section>
   <%- include('includes/comoFunciona') %>
   <%- include('includes/faq') %>

@@ -1,6 +1,12 @@
 <header class="topo">
-  <h1>Ajude a trazer alguém de volta a casa</h1>
-  <p>Consulte os casos de pessoas desaparecidas em Angola.</p>
-  <p><a class="botao" href="/reportar">Registar pessoa desaparecida</a></p>
-  <% if (!locals.conta) { %><p><small>É necessário entrar na sua conta.</small></p><% } %>
+  <div class="topo-conteudo">
+    <span class="topo-selo">Plataforma comunitária · Angola</span>
+    <h1>Ajude a trazer alguém de volta a casa</h1>
+    <p>Consulte os casos de pessoas desaparecidas em Angola e partilhe o que souber com as famílias e as autoridades.</p>
+    <div class="topo-acoes">
+      <a class="botao botao--grande" href="/reportar">Registar pessoa desaparecida</a>
+      <a class="botao botao--contorno botao--grande" href="#casos">Ver casos</a>
+    </div>
+    <% if (!locals.conta) { %><p class="topo-nota">Para registar um caso é necessário <a href="/auth">entrar na sua conta</a>.</p><% } %>
+  </div>
 </header>
