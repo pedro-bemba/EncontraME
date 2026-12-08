@@ -4,9 +4,7 @@
 <body class="admin-entrar">
 <main>
   <form class="formulario" action="/admin/entrar" method="post">
-    <span class="marca-icone marca-icone--grande" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5 3.8 9.7 9 10 5.2-.3 9-5 9-10V6l-9-4Z"/></svg>
-    </span>
+    <img class="marca-logo marca-logo--grande" src="/images/logo/emblema.webp" alt="Encontra-me" width="72" height="72">
     <h1>Área reservada à polícia</h1>
     <p>Acesso exclusivo para agentes autorizados. O agente que atualiza um caso fica identificado nesse caso.</p>
     <% if (erro) { %><p role="alert"><%= erro %></p><% } %>

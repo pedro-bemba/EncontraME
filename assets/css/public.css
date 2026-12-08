@@ -41,8 +41,7 @@ a{color:var(--azul-2)}
 /* ---------- Navegação ---------- */
 .nav{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 1.5rem;padding:.75rem 5%;background:rgba(255,255,255,.9);backdrop-filter:saturate(180%) blur(10px);border-bottom:1px solid var(--borda)}
 .marca{display:flex;align-items:center;gap:.55rem;font-weight:800;font-size:1.2rem;color:var(--azul);text-decoration:none}
-.marca-icone{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--vermelho)}
-.marca-icone svg{width:20px;height:20px;fill:#fff}
+.marca-logo{flex:none;width:40px;height:40px;border-radius:10px;object-fit:cover}
 .nav-links{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1.4rem}
 .nav-links a:not(.botao){color:var(--texto);text-decoration:none;font-weight:500;transition:color .2s}
 .nav-links a:not(.botao):hover{color:var(--vermelho)}
@@ -201,7 +200,7 @@ details p{margin:0;padding:0 1.25rem 1.2rem;color:var(--suave)}
 .rodape{background:var(--azul);color:#b9c8d6;padding:3rem 5% 1.5rem}
 .rodape-conteudo{max-width:1120px;margin:auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:1.5rem}
 .rodape-conteudo p{margin:.25rem 0;max-width:46ch}
-.rodape-marca{color:#fff;font-weight:800;font-size:1.15rem}
+.rodape-logo{display:block;width:120px;height:auto;margin-bottom:.75rem;border-radius:12px}
 .rodape-aviso{font-size:.9rem}
 .rodape a{color:#fff}
 .rodape-copy{max-width:1120px;margin:2rem auto 0;padding-top:1.25rem;border-top:1px solid rgba(255,255,255,.12);font-size:.85rem}

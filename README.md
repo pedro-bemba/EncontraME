@@ -155,7 +155,7 @@ encontra_me/
 │   ├── admin/           # páginas da área da polícia
 │   └── partials/        # partes comuns às duas áreas (ícones)
 ├── assets/
-│   ├── css/ js/ images/ # ficheiros estáticos públicos (ícones em images/favicon)
+│   ├── css/ js/ images/ # ficheiros estáticos públicos (ícones em images/favicon, logótipo em images/logo)
 │   └── uploads/fotos/   # fotos enviadas (fora do Git)
 ├── schema/              # SQL da base de dados e migrações
 └── seeds/               # dados iniciais e de demonstração
