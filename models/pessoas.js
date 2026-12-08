@@ -1,0 +1,38 @@
+const db = require('../configs/database');
+const base = require('./base')('pessoas', [
+  'nome', 'sobrenome', 'bi', 'aniversario', 'foto', 'descricao',
+  'usuario', 'relacao', 'provincia', 'municipio', 'bairro',
+]);
+
+// só casos em andamento são públicos; BI e contactos nunca são selecionados
+const publico = `
+  select p.id, p.nome, p.sobrenome, p.foto, p.descricao,
+         date_format(p.aniversario, '%d/%m/%Y') as nascimento,
+         pr.nome as provincia_nome, m.nome as municipio_nome, b.nome as bairro_nome
+  from pessoas p
+  join provincias pr on pr.id = p.provincia
+  left join municipios m on m.id = p.municipio
+  left join bairros b on b.id = p.bairro
+  where exists (select 1 from casos c where c.pessoa = p.id and c.estado = 'em andamento')`;
+
+module.exports = {
+  ...base,
+  async pesquisarPublicas({ q, provincia }) {
+    let sql = publico;
+    const valores = [];
+    if (q) {
+      sql += " and concat(p.nome, ' ', p.sobrenome) like ?";
+      valores.push(`%${q}%`);
+    }
+    if (provincia) {
+      sql += ' and p.provincia = ?';
+      valores.push(provincia);
+    }
+    const [linhas] = await db.query(`${sql} order by p.criado_em desc limit 24`, valores);
+    return linhas;
+  },
+  async procurarPublica(id) {
+    const [[linha]] = await db.query(`${publico} and p.id = ?`, [id]);
+    return linha || null;
+  },
+};
