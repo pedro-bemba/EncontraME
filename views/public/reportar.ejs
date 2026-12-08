@@ -27,9 +27,12 @@
     </label>
     <label>Descrição <textarea name="descricao" rows="5" maxlength="2000"><%= dados.descricao %></textarea></label>
     <label>Foto (JPG ou PNG, até 2 MB) <input type="file" name="foto" accept="image/jpeg,image/png" required></label>
+    <img id="preview" class="preview" alt="Pré-visualização da foto" hidden>
+    <label class="linha"><input type="checkbox" name="consentimento" value="sim" required> Autorizo que o meu nome e telefone apareçam na página deste caso.</label>
     <button class="botao">Registar</button>
   </form>
 </main>
 <%- include("includes/footer") %>
+<script src="/js/preview.js"></script>
 </body>
 </html>

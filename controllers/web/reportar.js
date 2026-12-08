@@ -36,6 +36,10 @@ exports.guardar = async (req, res) => {
       throw new ErroDeValidacao('Data de nascimento inválida.');
     }
 
+    if (req.body.consentimento !== 'sim') {
+      throw new ErroDeValidacao('É necessário autorizar a publicação do seu contacto.');
+    }
+
     const foto = `${randomUUID()}.${ext}`;
     await fs.mkdir(pasta, { recursive: true });
     destino = path.join(pasta, foto);

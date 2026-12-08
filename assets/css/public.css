@@ -19,3 +19,19 @@ details{margin-bottom:.5rem}
 .formulario{display:grid;gap:.8rem;flex:1 1 280px}
 .formulario label{display:grid}
 footer{text-align:center;padding:2rem}
+textarea{padding:.6rem;border:1px solid #bbc3cc;border-radius:6px;font:inherit}
+.preview{width:min(100%,240px);aspect-ratio:1;object-fit:cover;border-radius:8px}
+.preview[hidden]{display:none}
+.formulario .linha{display:flex;gap:.5rem;align-items:flex-start}
+a.botao{display:inline-block;text-decoration:none}
+.etiqueta{display:inline-block;background:#fdecea;color:#b42318;border-radius:99px;padding:.1rem .7rem;font-size:.8rem;font-weight:700}
+.cartao{box-shadow:0 2px 8px #0001}
+.cartao img{border-radius:6px}
+.cartao p{margin:.2rem 0}
+.cartao h3{margin:.4rem 0}
+.detalhe img{border-radius:8px;object-fit:cover}
+.info{flex:1 1 280px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.3rem 1rem}
+dt{font-weight:700}
+dd{margin:0}
+.contacto{border-top:2px solid #fdecea;margin-top:1rem}

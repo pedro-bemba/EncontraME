@@ -14,5 +14,9 @@ exports.inicio = async (req, res) => {
 exports.detalhe = async (req, res, next) => {
   const pessoa = await pessoas.detalhe(req.params.id);
   if (!pessoa) return next();
-  res.render('public/pessoa', { titulo: `${pessoa.nome} ${pessoa.sobrenome}`, pessoa });
+  res.render('public/pessoa', {
+    titulo: `${pessoa.nome} ${pessoa.sobrenome}`,
+    pessoa,
+    contacto: await pessoas.contacto(req.params.id),
+  });
 };

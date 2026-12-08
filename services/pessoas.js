@@ -33,4 +33,4 @@ async function reportar(dados, usuarioId) {
   }
 }
 
-module.exports = { pesquisar, reportar, detalhe: (id) => Pessoas.procurarPublica(id) };
+module.exports = { pesquisar, reportar, contacto: (id) => Pessoas.contacto(id), detalhe: (id) => Pessoas.procurarPublica(id) };

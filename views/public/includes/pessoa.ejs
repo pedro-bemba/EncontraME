@@ -1,10 +1,23 @@
 <article class="detalhe">
   <img src="/fotos/<%= encodeURIComponent(pessoa.foto) %>" alt="Foto de <%= pessoa.nome %>">
-  <div>
+  <div class="info">
+    <span class="etiqueta">Desaparecido(a)</span>
     <h1><%= pessoa.nome %> <%= pessoa.sobrenome %></h1>
-    <p><strong>Nascimento:</strong> <%= pessoa.nascimento %></p>
-    <p><strong>Local:</strong> <%= [pessoa.bairro_nome, pessoa.municipio_nome, pessoa.provincia_nome].filter(Boolean).join(', ') %></p>
-    <p><%= pessoa.descricao %></p>
-    <p>Se tiver informações, contacte a polícia.</p>
+    <dl>
+      <dt>Idade</dt><dd><%= pessoa.idade %> anos</dd>
+      <dt>Nascimento</dt><dd><%= pessoa.nascimento %></dd>
+      <dt>Local</dt><dd><%= [pessoa.bairro_nome, pessoa.municipio_nome, pessoa.provincia_nome].filter(Boolean).join(', ') %></dd>
+      <dt>Registado em</dt><dd><%= pessoa.registado_em %></dd>
+    </dl>
+    <h2>Descrição</h2>
+    <p><%= pessoa.descricao || 'Sem descrição.' %></p>
+    <% if (contacto) { %>
+      <section class="contacto">
+        <h2>Tem informações?</h2>
+        <p><strong><%= contacto.nome %></strong> (<%= { familia: 'família', encarregado: 'encarregado', outro: 'outro' }[contacto.relacao] %>)</p>
+        <p><a class="botao" href="tel:<%= contacto.telefone.replace(/[^\d+]/g, '') %>">Ligar <%= contacto.telefone %></a></p>
+        <p><small>Informe também a polícia. Nunca peça nem envie dinheiro em troca de informações.</small></p>
+      </section>
+    <% } %>
   </div>
 </article>
