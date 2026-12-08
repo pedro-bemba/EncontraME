@@ -9,7 +9,6 @@ body.admin{display:grid;grid-template-columns:268px minmax(0,1fr);min-height:100
 .lateral{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:1.5rem;padding:1.25rem 1rem;background:var(--azul);color:#b9c8d6;overflow-y:auto}
 .lateral-marca{display:flex;align-items:center;gap:.65rem;padding:.25rem .5rem;color:#fff;text-decoration:none;font-weight:800;font-size:1.1rem;line-height:1.2}
 .lateral-marca small{display:block;font-size:.75rem;font-weight:500;color:#7dd3a8;letter-spacing:.04em;text-transform:uppercase}
-.lateral-marca .marca-logo{border-radius:8px}
 .lateral-nav{display:grid;gap:.15rem}
 .lateral-titulo{margin:.75rem .75rem .35rem;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7f97ad}
 .lateral-nav a{display:flex;align-items:center;gap:.65rem;padding:.6rem .75rem;border-radius:var(--raio-pequeno);color:#d6e2ee;text-decoration:none;font-weight:500;transition:background .15s}
@@ -141,7 +140,7 @@ body.admin-entrar{justify-content:center;background:radial-gradient(circle at 20
 body.admin-entrar main{display:grid;place-items:center;max-width:none;padding:2rem 1rem}
 body.admin-entrar .formulario{width:min(100%,420px);margin:0;box-shadow:var(--sombra-forte)}
 body.admin-entrar .botao{justify-self:stretch}
-.marca-logo--grande{width:72px;height:72px;border-radius:16px}
+.marca-logo--grande{width:72px;height:72px}
 .admin-voltar{font-size:.9rem;text-align:center}
 
 /* ---------- Ecrãs pequenos ---------- */

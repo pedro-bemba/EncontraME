@@ -155,9 +155,10 @@ encontra_me/
 │   ├── admin/           # páginas da área da polícia
 │   └── partials/        # partes comuns às duas áreas (ícones)
 ├── assets/
-│   ├── css/ js/ images/ # ficheiros estáticos públicos (ícones em images/favicon, logótipo em images/logo)
+│   ├── css/ js/ images/ # ficheiros estáticos públicos (ícones em images/favicon; marca e logótipo em images/logo)
 │   └── uploads/fotos/   # fotos enviadas (fora do Git)
 ├── schema/              # SQL da base de dados e migrações
+├── scripts/             # utilitários de desenvolvimento (gerar os ícones)
 └── seeds/               # dados iniciais e de demonstração
 ```
 
@@ -217,6 +218,16 @@ O pedido segue o caminho **rota → controller → service → model**. Só `ass
 | `npm run dev` | Arranca com `nodemon` |
 | `npm run seed:localizacoes` | Carrega províncias, municípios e bairros |
 | `npm run seed:demo` | Gera pessoas e casos de demonstração |
+
+## Ícones e logótipo
+
+A marca do site (lupa com uma pessoa) está em `assets/images/logo/icone.svg` e é desenhada à mão em SVG. O logótipo completo do rodapé vem de `assets/images/logo/original.png`. Depois de alterar um destes ficheiros, volte a gerar o favicon e os ícones de iOS e Android:
+
+```bash
+python3 scripts/gerar_icones.py   # requer Python 3, Pillow e Google Chrome ou Chromium
+```
+
+Depois aumente `v` em `views/partials/favicon.ejs` e em `assets/images/favicon/site.webmanifest`, para os browsers largarem os ícones antigos que têm em cache.
 
 ## Convenções
 
