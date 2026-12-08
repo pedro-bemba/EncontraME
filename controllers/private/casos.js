@@ -8,11 +8,19 @@ const urlDoPainel = (estado) =>
 
 exports.painel = async (req, res) => {
   const estado = String(req.query.estado || 'em andamento');
-  const filtros = { q: String(req.query.q || ''), provincia: String(req.query.provincia || '') };
-  const [lista, provincias] = await Promise.all([casos.listar(estado, filtros), localizacoes.provincias()]);
+  const filtros = {
+    q: String(req.query.q || ''),
+    provincia: String(req.query.provincia || ''),
+    municipio: String(req.query.municipio || ''),
+  };
+  const [lista, provincias, { municipios }] = await Promise.all([
+    casos.listar(estado, filtros),
+    localizacoes.provincias(),
+    localizacoes.opcoes({ provincia: filtros.provincia }),
+  ]);
 
   res.render('admin/dashboard', {
-    titulo: 'Painel da polícia', estado, casos: lista, provincias, ...filtros,
+    titulo: 'Painel da polícia', estado, casos: lista, provincias, municipios, ...filtros,
   });
 };
 

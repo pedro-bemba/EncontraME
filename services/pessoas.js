@@ -1,24 +1,29 @@
 const db = require('../configs/database');
 const Pessoas = require('../models/pessoas');
 const Casos = require('../models/casos');
+const localizacoes = require('./localizacoes');
 const { exigir } = require('./erros');
 
-const pesquisar = ({ q, provincia }) =>
-  Pessoas.pesquisarPublicas({ q: String(q || '').trim(), provincia: String(provincia || '') });
+const pesquisar = ({ q, provincia, municipio }) =>
+  Pessoas.pesquisarPublicas({
+    q: String(q || '').trim(),
+    provincia: String(provincia || ''),
+    municipio: String(municipio || ''),
+  });
 
 // a pessoa e o caso são gravados juntos, ou nenhum é gravado
 async function reportar(dados, usuarioId) {
   exigir(dados, ['nome', 'sobrenome', 'aniversario', 'foto', 'relacao', 'provincia']);
+  const local = await localizacoes.validar(dados);
   const ligacao = await db.getConnection();
   try {
     await ligacao.beginTransaction();
     const id = await Pessoas.criar(
       {
         ...dados,
+        ...local,
         usuario: usuarioId,
         bi: dados.bi || null,
-        municipio: dados.municipio || null,
-        bairro: dados.bairro || null,
       },
       ligacao
     );

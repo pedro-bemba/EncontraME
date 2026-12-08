@@ -20,11 +20,12 @@
     </section>
 
     <section class="casos" aria-label="Lista de casos">
-      <p class="casos-resumo"><%= casos.length %> caso<%= casos.length === 1 ? '' : 's' %><%= q || provincia ? ' encontrados com estes filtros' : '' %><%= casos.length === 100 ? ' (a mostrar os 100 mais recentes)' : '' %></p>
+      <p class="casos-resumo"><%= casos.length %> caso<%= casos.length === 1 ? '' : 's' %><%= q || provincia || municipio ? ' encontrados com estes filtros' : '' %><%= casos.length === 100 ? ' (a mostrar os 100 mais recentes)' : '' %></p>
       <% casos.forEach(c => { %><%- include('includes/caso', { c }) %><% }) %>
       <% if (!casos.length) { %><p class="vazio">Sem casos neste estado.</p><% } %>
     </section>
   </main>
 </div>
+<script src="/js/localizacao.js" defer></script>
 </body>
 </html>

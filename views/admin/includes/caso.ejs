@@ -11,7 +11,7 @@
     </div>
     <dl class="caso-dados">
       <div><dt>Idade</dt><dd><%= c.idade %> anos</dd></div>
-      <div><dt>Província</dt><dd><%= c.provincia_nome %></dd></div>
+      <div><dt>Local</dt><dd><%= [c.bairro_nome, c.municipio_nome, c.provincia_nome].filter(Boolean).join(', ') %></dd></div>
       <div><dt>BI</dt><dd><%= c.bi || '—' %></dd></div>
       <div><dt>Aberto em</dt><dd><%= c.aberto_em %></dd></div>
       <div><dt>Reportado por</dt><dd><%= c.reportado_por %> (<%= { familia: 'família', encarregado: 'encarregado', outro: 'outro' }[c.relacao] %>)</dd></div>

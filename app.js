@@ -2,6 +2,7 @@ require('dotenv').config();
 const path = require('path');
 const express = require('express');
 const session = require('express-session');
+const LojaDeSessoes = require('./configs/sessoes');
 
 if (!process.env.SESSION_SECRET) throw new Error('Defina SESSION_SECRET no .env');
 
@@ -13,12 +14,17 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 
+// os browsers pedem o ícone na raiz do site
+app.get('/favicon.ico', (req, res) => res.sendFile(path.join(__dirname, 'assets', 'images', 'favicon', 'favicon.ico')));
+
 // só estas pastas são públicas
 for (const pasta of ['css', 'js', 'images']) {
   app.use(`/${pasta}`, express.static(path.join(__dirname, 'assets', pasta)));
 }
 
 app.use(session({
+  // guardadas na base de dados: um reinício do servidor já não termina as sessões
+  store: new LojaDeSessoes(),
   secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,

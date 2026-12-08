@@ -13,9 +13,21 @@
     <label>BI (opcional, não é publicado) <input name="bi" value="<%= dados.bi %>" maxlength="14"></label>
     <label>Data de nascimento <input type="date" name="aniversario" value="<%= dados.aniversario %>" required></label>
     <label>Província
-      <select name="provincia" required>
+      <select name="provincia" data-local="provincia" required>
         <option value="">Escolha</option>
         <% provincias.forEach(p => { %><option value="<%= p.id %>" <%= String(p.id) === dados.provincia ? 'selected' : '' %>><%= p.nome %></option><% }) %>
+      </select>
+    </label>
+    <label>Município (opcional)
+      <select name="municipio" data-local="municipio" <%= municipios.length ? '' : 'disabled' %>>
+        <option value="">Escolha a província primeiro</option>
+        <% municipios.forEach(m => { %><option value="<%= m.id %>" <%= String(m.id) === dados.municipio ? 'selected' : '' %>><%= m.nome %></option><% }) %>
+      </select>
+    </label>
+    <label>Bairro (opcional)
+      <select name="bairro" data-local="bairro" <%= bairros.length ? '' : 'disabled' %>>
+        <option value="">Escolha o município primeiro</option>
+        <% bairros.forEach(b => { %><option value="<%= b.id %>" <%= String(b.id) === dados.bairro ? 'selected' : '' %>><%= b.nome %></option><% }) %>
       </select>
     </label>
     <label>A sua relação
@@ -34,5 +46,6 @@
 </main>
 <%- include("includes/footer") %>
 <script src="/js/preview.js"></script>
+<script src="/js/localizacao.js"></script>
 </body>
 </html>

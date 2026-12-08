@@ -19,7 +19,7 @@ const publico = `
 
 module.exports = {
   ...base,
-  async pesquisarPublicas({ q, provincia }) {
+  async pesquisarPublicas({ q, provincia, municipio }) {
     let sql = publico;
     const valores = [];
     if (q) {
@@ -29,6 +29,10 @@ module.exports = {
     if (provincia) {
       sql += ' and p.provincia = ?';
       valores.push(provincia);
+    }
+    if (municipio) {
+      sql += ' and p.municipio = ?';
+      valores.push(municipio);
     }
     const [linhas] = await db.query(`${sql} order by p.criado_em desc limit 24`, valores);
     return linhas;

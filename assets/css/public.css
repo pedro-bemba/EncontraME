@@ -124,6 +124,7 @@ main > section + section{margin-top:4.5rem}
 /* ---------- Campos ---------- */
 input,select,textarea{width:100%;padding:.7rem .85rem;border:1px solid var(--borda);border-radius:var(--raio-pequeno);background:#fff;color:inherit;font:inherit;font-weight:400;transition:border-color .2s,box-shadow .2s}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--azul-2);box-shadow:0 0 0 3px rgba(29,78,117,.18)}
+select:disabled{background:var(--fundo);color:var(--suave);cursor:not-allowed}
 input[type="checkbox"]{width:auto;margin-top:.3rem;accent-color:var(--vermelho)}
 input[type="file"]{padding:.55rem;background:var(--fundo)}
 

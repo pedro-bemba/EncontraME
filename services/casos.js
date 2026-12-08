@@ -16,6 +16,7 @@ async function listar(estado = 'em andamento', filtros = {}) {
   return Casos.listarPorEstado(estado, {
     q: String(filtros.q || '').trim(),
     provincia: String(filtros.provincia || ''),
+    municipio: String(filtros.municipio || ''),
   });
 }
 

@@ -12,7 +12,7 @@
       <p>Pesquise pelo nome ou filtre por província.</p>
     </div>
     <%- include('includes/searchBar') %>
-    <% if (pessoas.length > 4 && !q && !provincia) { %>
+    <% if (pessoas.length > 4 && !q && !provincia && !municipio) { %>
       <div class="carrossel carrossel--pessoas" data-carrossel data-rotulo="a página" data-intervalo="5000" aria-roledescription="carrossel" aria-label="Pessoas desaparecidas">
         <div class="carrossel-pista">
           <% pessoas.forEach(item => { %><%- include('includes/cardContent', { item }) %><% }) %>
@@ -32,5 +32,6 @@
 </main>
 <%- include("includes/footer") %>
 <script src="/js/carrossel.js" defer></script>
+<script src="/js/localizacao.js" defer></script>
 </body>
 </html>

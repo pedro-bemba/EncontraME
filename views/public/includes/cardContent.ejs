@@ -5,7 +5,7 @@
   </div>
   <div class="cartao-corpo">
     <h3><%= item.nome %> <%= item.sobrenome %></h3>
-    <p class="cartao-meta"><%= item.idade %> anos · <%= item.provincia_nome %></p>
+    <p class="cartao-meta"><%= item.idade %> anos · <%= [item.municipio_nome, item.provincia_nome].filter(Boolean).join(', ') %></p>
     <p class="cartao-data">Registado em <%= item.registado_em %></p>
     <a class="botao" href="/pessoas/<%= item.id %>">Ver detalhes e contacto</a>
   </div>

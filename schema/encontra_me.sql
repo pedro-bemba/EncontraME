@@ -111,3 +111,11 @@ create table if not exists registos(
     foreign key (admin) references administradores(id) on delete set null,
     foreign key (usuario) references usuarios(id) on delete set null
 );
+
+-- sessões de login (express-session), guardadas para sobreviverem a reinícios do servidor
+create table if not exists sessoes(
+    id varchar(128) primary key,
+    dados text not null,
+    expira bigint unsigned not null,
+    index (expira)
+);

@@ -7,6 +7,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node main.js",
     "dev": "nodemon -e js,json,ejs main.js",
+    "seed:localizacoes": "node seeds/provincias.js && node seeds/municipios.js && node seeds/bairros.js",
     "seed:demo": "node seeds/pessoas.js && node seeds/casos.js"
   },
   "keywords": [],

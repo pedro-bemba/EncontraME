@@ -1,6 +1,9 @@
 // 1.º passo dos dados de demonstração: regista pessoas desaparecidas (e quem as reportou),
 // usando as fotos de assets/images/pessoas como referência.
-// Uso: node seeds/pessoas.js [quantidade]   (por omissão 30)
+// Cada pessoa fica com província, município dessa província e, quando o município tem bairros,
+// um bairro desse município. As pessoas de demonstração já existentes sem município são completadas.
+// Uso: node seeds/pessoas.js [quantidade]   (por omissão 30; 0 só completa as existentes)
+// Requer: seeds/provincias.js, seeds/municipios.js e seeds/bairros.js.
 // Depois: node seeds/casos.js  — cada pessoa precisa de um caso para aparecer no site.
 const path = require('path');
 const fs = require('fs/promises');
@@ -54,44 +57,93 @@ async function copiarFoto(ficheiro) {
   return nome;
 }
 
-async function criarPessoa({ cidadaos, provincias, luanda }) {
+// carrega os municípios por província e os bairros por município
+async function carregarLocalizacoes() {
+  const [municipios] = await db.query('select id, nome, provincia from municipios');
+  if (!municipios.length) throw new Error('Execute primeiro: node seeds/municipios.js');
+  const [bairros] = await db.query('select id, nome, municipio from bairros');
+
+  const agrupar = (lista, chave) => lista.reduce((mapa, item) => {
+    if (!mapa.has(item[chave])) mapa.set(item[chave], []);
+    mapa.get(item[chave]).push(item);
+    return mapa;
+  }, new Map());
+  return { municipiosDe: agrupar(municipios, 'provincia'), bairrosDe: agrupar(bairros, 'municipio') };
+}
+
+// município da província e, se houver, bairro desse município;
+// a maioria vai para municípios com bairros, para a demonstração ficar mais completa
+function localizar(provincia, { municipiosDe, bairrosDe }) {
+  const municipios = municipiosDe.get(provincia) || [];
+  if (!municipios.length) return { municipio: null, bairro: null };
+  const comBairros = municipios.filter((m) => bairrosDe.has(m.id));
+  const municipio = comBairros.length && Math.random() < 0.75 ? escolher(comBairros) : escolher(municipios);
+  const bairros = bairrosDe.get(municipio.id);
+  return { municipio, bairro: bairros ? escolher(bairros) : null };
+}
+
+// pessoas de demonstração criadas antes de haver municípios e bairros
+async function completarExistentes(cidadaos, locais) {
+  const [pessoas] = await db.query(
+    'select id, provincia from pessoas where municipio is null and usuario in (?)', [cidadaos]
+  );
+  for (const pessoa of pessoas) {
+    const { municipio, bairro } = localizar(pessoa.provincia, locais);
+    if (!municipio) continue;
+    await db.query('update pessoas set municipio = ?, bairro = ? where id = ?', [municipio.id, bairro?.id ?? null, pessoa.id]);
+  }
+  return pessoas.length;
+}
+
+async function criarPessoa({ cidadaos, provincias, luanda, locais }) {
   const ref = escolher(REFERENCIAS);
   const idade = entre(...ref.idade);
   const menor = idade < 18;
 
+  // cerca de 40% em Luanda, os restantes espalhados pelo país
+  const provincia = Math.random() < 0.4 ? luanda : escolher(provincias);
+  const { municipio, bairro } = localizar(provincia, locais);
+  const onde = bairro ? `no bairro ${bairro.nome}, ${escolher(LOCAIS)}` : escolher(LOCAIS);
+
   const descricao = [
-    `Visto(a) pela última vez ${escolher(LOCAIS)}, ${escolher(QUANDO)}.`,
+    `Visto(a) pela última vez ${onde}, ${escolher(QUANDO)}.`,
     `Tem ${ref.cabelo} e vestia ${ref.roupa}.`,
     escolher(EXTRA),
   ].filter(Boolean).join(' ').replace(/o\(a\)/g, ref.genero === 'f' ? 'a' : 'o');
 
-  // cerca de 40% em Luanda, os restantes espalhados pelo país
-  const provincia = Math.random() < 0.4 ? luanda : escolher(provincias);
-
   await db.query(
     `insert into pessoas
-     (nome, sobrenome, bi, aniversario, foto, descricao, usuario, relacao, provincia, criado_em)
-     values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     (nome, sobrenome, bi, aniversario, foto, descricao, usuario, relacao, provincia, municipio, bairro, criado_em)
+     values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [escolher(NOMES[ref.genero]), escolher(SOBRENOMES),
       menor || Math.random() < 0.3 ? null : `${digitos(9)}LA${digitos(3)}`,
       nascimento(idade), await copiarFoto(ref.ficheiro), descricao, escolher(cidadaos),
       menor ? escolher(['familia', 'encarregado']) : escolher(['familia', 'familia', 'outro']),
-      provincia, diasAtras(entre(0, 150))]
+      provincia, municipio?.id ?? null, bairro?.id ?? null, diasAtras(entre(0, 150))]
   );
 }
 
 async function semear() {
-  const quantidade = Math.max(1, Math.min(500, Number(process.argv[2]) || 30));
+  const pedido = Number(process.argv[2] ?? 30);
+  const quantidade = Number.isInteger(pedido) ? Math.max(0, Math.min(500, pedido)) : 30;
 
   const [provincias] = await db.query('select id, nome from provincias');
   if (!provincias.length) throw new Error('Execute primeiro: node seeds/provincias.js');
   const luanda = (provincias.find((p) => p.nome === 'Luanda') || provincias[0]).id;
 
   await fs.mkdir(DESTINO, { recursive: true });
-  const contexto = { cidadaos: await garantirCidadaos(luanda), provincias: provincias.map((p) => p.id), luanda };
+  const contexto = {
+    cidadaos: await garantirCidadaos(luanda),
+    provincias: provincias.map((p) => p.id),
+    luanda,
+    locais: await carregarLocalizacoes(),
+  };
+
+  const completadas = await completarExistentes(contexto.cidadaos, contexto.locais);
+  if (completadas) console.log(`${completadas} pessoas já existentes ficaram com município e bairro.`);
 
   for (let i = 0; i < quantidade; i++) await criarPessoa(contexto);
-  console.log(`${quantidade} pessoas registadas. Agora execute: node seeds/casos.js`);
+  if (quantidade) console.log(`${quantidade} pessoas registadas. Agora execute: node seeds/casos.js`);
 }
 
 semear()
