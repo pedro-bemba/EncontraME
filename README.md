@@ -167,7 +167,8 @@ encontra_me/
 │   └── uploads/fotos/   # fotos enviadas (fora do Git)
 ├── schema/              # SQL da base de dados e migrações
 ├── scripts/             # utilitários (gerar os ícones, normalizar telefones)
-└── seeds/               # dados iniciais e de demonstração
+├── seeds/               # dados iniciais e de demonstração
+└── tests/               # testes de ponta a ponta (npm test)
 ```
 
 O pedido segue o caminho **rota → controller → service → model**. Só `assets/css`, `assets/js` e `assets/images` são servidas como estáticas; as fotos enviadas são servidas em `/fotos`.
