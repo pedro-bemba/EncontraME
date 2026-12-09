@@ -69,6 +69,17 @@ Troque os dados de exemplo do gestor em `seeds/user_admin.js` (BI, NIP, telefone
 
 **Não** execute `npm run seed:demo` nem `npm test` em produção (ambos recusam-se).
 
+### Se o gestor perder a palavra-passe
+
+Na aplicação, só um gestor redefine palavras-passe. Se o único gestor perder a sua, gere uma temporária no servidor:
+
+```bash
+cd /srv/encontra-me
+sudo -u encontra node scripts/redefinir_gestor.js gestor@policia.ao            # --ativar se a conta estiver desativada
+```
+
+A palavra-passe temporária aparece uma vez e tem de ser trocada na entrada seguinte. A ação fica nos registos de segurança como crítica. Para evitar chegar aqui, tenha sempre pelo menos dois gestores.
+
 ## 6. Serviço e Nginx
 
 ```bash

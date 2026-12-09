@@ -191,7 +191,7 @@ encontra_me/
 │   ├── css/ js/ images/ # ficheiros estáticos públicos (ícones em images/favicon, logótipo em images/logo)
 │   └── uploads/fotos/   # fotos enviadas (fora do Git)
 ├── schema/              # SQL da base de dados e migrações
-├── scripts/             # utilitários (gerar os ícones, normalizar telefones)
+├── scripts/             # utilitários (ícones, telefones, metadados das fotos, emergência do gestor)
 ├── seeds/               # dados iniciais e de demonstração
 ├── tests/               # testes de ponta a ponta (npm test)
 ├── deploy/              # Nginx, systemd, utilizador da base e cópias de segurança
@@ -320,6 +320,9 @@ Os testes usam a base de dados do `.env`. Criam um agente, um cidadão e casos t
 | `npm start` | Arranca o servidor |
 | `npm run dev` | Arranca com `nodemon` |
 | `npm test` | Corre os testes de ponta a ponta |
+| `node scripts/redefinir_gestor.js email` | Emergência: palavra-passe temporária para um gestor que perdeu a sua |
+| `node scripts/limpar_metadados_fotos.js` | Remove o GPS e outros metadados das fotos já guardadas |
+| `node scripts/normalizar_telefones.js` | Converte os telefones antigos para o formato `+244 923 456 789` |
 | `npm run seed:localizacoes` | Carrega províncias, municípios e bairros |
 | `npm run seed:demo` | Gera pessoas e casos de demonstração |
 
