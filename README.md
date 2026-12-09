@@ -17,12 +17,21 @@ A plataforma aproxima familiares, cidadãos e polícia num só lugar onde se con
 - Página inicial com carrossel automático das pessoas desaparecidas, pesquisa por nome e filtro por província e município.
 - Página de detalhe de cada pessoa, com o contacto de quem reportou (publicado só com o seu consentimento).
 - Registo e entrada de cidadãos com o telefone, escrito em qualquer formato (`923 456 789`, `+244923456789`…).
+- **Os meus casos** (`/conta`): o cidadão acompanha o estado do que reportou. Quando a pessoa aparece, indica que foi encontrada: o caso fecha e deixa de ser público, e a polícia pode reabri-lo.
+- **A minha conta:** alterar o email e a palavra-passe. Ao mudar a palavra-passe, as outras sessões terminam.
+- **Recuperação da palavra-passe por email:** a ligação é de uso único e vale 30 minutos. É preciso ter um email associado à conta.
 - Formulário para reportar um desaparecimento, com foto (JPG ou PNG, até 2 MB) e local (província, município e bairro, em cascata). A pessoa e o seu caso são gravados na mesma transação.
 
 **Área da polícia** (só em computador)
 - Painel de casos por estado: `em andamento`, `resolvido`, `cancelado`, `falsamente reportado` e `arquivado`, com filtro por nome, província e município, e paginação (5 por página). Depois de guardar um caso, o agente volta à mesma página e aos mesmos filtros.
 - Mudança de estado com observação, que fica associada ao agente responsável.
 - Perfil do agente com alteração da palavra-passe.
+- **Gestão de agentes** (`/admin/agentes`, só para gestores):
+  - criar agentes, com uma palavra-passe temporária mostrada uma única vez, que tem de ser trocada na primeira entrada;
+  - redefinir a palavra-passe de um agente;
+  - desativar e reativar agentes; desativar termina logo as sessões abertas.
+
+  Há dois papéis: **agente** (trata os casos) e **gestor** (trata os casos e gere os agentes). Fica sempre pelo menos um gestor ativo.
 - Registos de auditoria e de segurança, com paginação (5 por página).
 
 ## Tecnologias
@@ -61,6 +70,7 @@ cp .env.example .env
 | `DB_USER`, `DB_PASSWORD` | Utilizador da base de dados com acesso à `encontra_me`. |
 | `SESSION_SECRET` | **Obrigatório.** A aplicação não arranca sem ele. Use um valor longo e aleatório. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Credenciais do primeiro administrador, usadas por `seeds/user_admin.js`. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Servidor de email para a recuperação da palavra-passe. Sem `SMTP_HOST`, em desenvolvimento os emails aparecem na consola; em produção não são enviados e fica um aviso. |
 | `SITE_URL` | Endereço público do site (ex.: `https://encontra-me.ao`), usado nas pré-visualizações quando um caso é partilhado no WhatsApp ou no Facebook. |
 | `TRUST_PROXY` | Só atrás de um proxy (Nginx, Cloudflare…): número de proxies à frente da aplicação, normalmente `1`. Sem isto, todos os visitantes parecem ter o IP do proxy, e os bloqueios por IP apanhariam toda a gente. |
 
@@ -81,11 +91,13 @@ sudo mariadb < schema/encontra_me.sql
 Se a base já existir sem alguma destas tabelas, aplique só a migração correspondente:
 
 ```bash
-sudo mariadb encontra_me < schema/registos.sql   # registos de auditoria e segurança
-sudo mariadb encontra_me < schema/sessoes.sql    # sessões de login
+sudo mariadb encontra_me < schema/registos.sql      # registos de auditoria e segurança
+sudo mariadb encontra_me < schema/sessoes.sql       # sessões de login
+sudo mariadb encontra_me < schema/agentes.sql       # papéis (agente/gestor) e estado dos agentes
+sudo mariadb encontra_me < schema/recuperacoes.sql  # recuperação da palavra-passe por email
 ```
 
-Sem a tabela `sessoes` o servidor recusa arrancar e indica o comando a executar.
+Se faltar alguma migração, o servidor recusa arrancar e indica os comandos a executar.
 
 Os telefones são guardados num só formato (`+244 923 456 789`), para o login funcionar seja qual for a forma como o número é escrito. Numa base com contas criadas antes desta regra, converta-os uma vez:
 
@@ -106,7 +118,7 @@ Por esta ordem:
 
 ```bash
 npm run seed:localizacoes   # províncias, municípios e bairros
-node seeds/user_admin.js    # primeiro administrador (usa ADMIN_EMAIL e ADMIN_PASSWORD)
+node seeds/user_admin.js    # primeiro gestor (usa ADMIN_EMAIL e ADMIN_PASSWORD); os outros agentes criam-se em /admin/agentes
 ```
 
 `seed:localizacoes` executa, por esta ordem:
@@ -184,6 +196,12 @@ O pedido segue o caminho **rota → controller → service → model**. Só `ass
 | GET | `/reportar` | Formulário de desaparecimento (exige sessão) |
 | POST | `/reportar` | Grava a pessoa, a foto e o caso (exige sessão) |
 | GET | `/auth` | Entrar ou criar conta |
+| GET, POST | `/auth/recuperar` | Pedir a ligação de recuperação da palavra-passe |
+| GET | `/auth/redefinir/:codigo` | Abrir a ligação do email (o código sai do endereço) |
+| GET, POST | `/auth/redefinir` | Escolher a nova palavra-passe |
+| GET | `/conta` | Os meus casos e a minha conta (exige sessão) |
+| POST | `/conta/casos/:id/encontrada` | Indicar que a pessoa foi encontrada |
+| POST | `/conta/email`, `/conta/senha` | Alterar o email ou a palavra-passe |
 | POST | `/auth/registar`, `/auth/entrar`, `/auth/sair` | Registo, entrada e saída |
 
 **Área da polícia** (exigem sessão de administrador, menos `/admin/entrar`)
@@ -197,6 +215,11 @@ O pedido segue o caminho **rota → controller → service → model**. Só `ass
 | GET | `/admin/perfil` | Perfil do agente |
 | POST | `/admin/perfil/senha` | Altera a palavra-passe |
 | GET | `/admin/registos` | Registos de auditoria e segurança |
+| GET | `/admin/agentes` | Lista de agentes (só gestores) |
+| GET | `/admin/agentes/novo` | Formulário de novo agente |
+| POST | `/admin/agentes` | Cria o agente e mostra a palavra-passe temporária |
+| POST | `/admin/agentes/:id/estado` | Desativa ou reativa um agente |
+| POST | `/admin/agentes/:id/senha` | Gera uma nova palavra-passe temporária |
 
 **API (JSON, só leitura)**
 
@@ -224,6 +247,8 @@ O pedido segue o caminho **rota → controller → service → model**. Só `ass
 | Redirecionamento para outro site | Depois do login, o destino só pode ser uma página deste site. |
 | Inundação de pedidos e spam | Limites por IP: 1200 pedidos/min no total, 120/min na API e 20 contas novas por hora. Cada conta pode fazer no máximo 20 tentativas de reporte por hora. Os pedidos grandes são recusados (50 KB nos formulários). |
 | Dados da polícia em telemóveis | A área da polícia só abre num computador. Telemóveis e tablets são reconhecidos pelo browser e pelo cabeçalho `Sec-CH-UA-Mobile`, e os que se apresentam como computador (iPad, "versão para computador") pelo ecrã tátil sem rato. As tentativas ficam nos registos. |
+| Palavras-passe esquecidas ou partilhadas | Os cidadãos recuperam-na com uma ligação de uso único (só o hash fica na base; vale 30 minutos; 3 pedidos por hora por conta). A resposta é a mesma quer o email exista ou não. Os agentes pedem ao gestor uma palavra-passe temporária, que têm de trocar ao entrar. Mudar ou recuperar a palavra-passe termina as outras sessões. |
+| Agentes que saem do serviço | O gestor desativa a conta e as sessões abertas terminam logo. O estado da conta é verificado a cada pedido. |
 | Dados pessoais em cache | Páginas com sessão, de entrada e da polícia com `Cache-Control: no-store`. |
 | Fuga de informação nos erros | As páginas de erro só mostram mensagens escritas por nós. Os erros internos mostram um código de referência, e o detalhe fica na consola do servidor. |
 
@@ -256,7 +281,7 @@ npm test          # mostra só as falhas
 npm test -- --tudo  # mostra todas as verificações
 ```
 
-São 139 verificações de ponta a ponta, em quatro baterias:
+As verificações de ponta a ponta estão organizadas em seis baterias:
 
 | Bateria | O que verifica |
 | --- | --- |
@@ -264,6 +289,8 @@ São 139 verificações de ponta a ponta, em quatro baterias:
 | Polícia | Acesso, painel, casos, perfil e palavra-passe, sessões, e o bloqueio de telemóveis |
 | Segurança | CSRF, cabeçalhos, pedidos enormes, XSS, injeção de SQL, travessia de pastas e páginas de erro |
 | Paginação | As listas do painel e a API |
+| Contas dos cidadãos | Os meus casos, fechar um caso, email, palavra-passe e recuperação por email |
+| Gestão de agentes | Criar, palavra-passe temporária, redefinir, desativar e reativar |
 
 Os testes usam a base de dados do `.env`. Criam um agente, um cidadão e casos temporários e apagam-nos sempre no fim, incluindo as tentativas falhadas que bloqueariam o IP local. Cada bateria arranca o seu próprio servidor numa porta livre. Em produção (`NODE_ENV=production`) os testes recusam-se a correr.
 

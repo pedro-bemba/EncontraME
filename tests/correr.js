@@ -13,7 +13,7 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 const RAIZ = path.join(__dirname, '..');
-const BATERIAS = ['cidadao', 'policia', 'seguranca', 'paginacao'];
+const BATERIAS = ['cidadao', 'policia', 'seguranca', 'paginacao', 'contas', 'agentes'];
 
 const portaLivre = () => new Promise((resolve) => {
   const s = net.createServer().listen(0, () => { const { port } = s.address(); s.close(() => resolve(port)); });
@@ -22,13 +22,16 @@ const portaLivre = () => new Promise((resolve) => {
 async function arrancarServidor() {
   const porta = await portaLivre();
   const processo = spawn(process.execPath, ['main.js'], {
-    cwd: RAIZ, env: { ...process.env, PORT: String(porta) }, stdio: ['ignore', 'ignore', 'pipe'],
+    cwd: RAIZ, env: { ...process.env, PORT: String(porta), SMTP_HOST: '' }, stdio: ['ignore', 'pipe', 'pipe'],
   });
   let erros = '';
+  let saida = '';
   processo.stderr.on('data', (d) => { erros += d; });
+  // sem SMTP, os emails aparecem na consola: os testes leem daqui as ligações de recuperação
+  processo.stdout.on('data', (d) => { saida += d; });
   const url = `http://localhost:${porta}`;
   for (let i = 0; i < 50; i++) {
-    try { await fetch(`${url}/robots.txt`); return { url, processo, erros: () => erros }; } catch { await new Promise((r) => setTimeout(r, 100)); }
+    try { await fetch(`${url}/robots.txt`); return { url, processo, erros: () => erros, saida: () => saida }; } catch { await new Promise((r) => setTimeout(r, 100)); }
   }
   processo.kill();
   throw new Error(`O servidor não arrancou:\n${erros}`);
@@ -50,7 +53,7 @@ async function main() {
       const resultados = [];
       const ok = (descricao, condicao, extra = '') => resultados.push({ descricao, passou: Boolean(condicao), extra });
       try {
-        await bateria.default({ B: servidor.url, dados: d, ok });
+        await bateria.default({ B: servidor.url, dados: d, ok, consola: servidor.saida });
       } catch (erro) {
         ok(`a bateria terminou com um erro: ${erro.message}`, false);
       } finally {
@@ -73,7 +76,7 @@ async function main() {
   } finally {
     const limpo = await dados.limpar();
     await dados.fechar();
-    console.log(`\nDados de teste apagados (${limpo.pessoas} pessoas, ${limpo.registos} registos).`);
+    console.log(`\nDados de teste apagados (${limpo.agentes} agentes, ${limpo.cidadaos} cidadãos, ${limpo.pessoas} pessoas, ${limpo.registos} registos).`);
   }
   console.log(falhas ? `\n${falhas} falha(s) em ${total} verificações.` : `\nTodas as ${total} verificações passaram.`);
   process.exitCode = falhas ? 1 : 0;

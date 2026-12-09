@@ -7,13 +7,16 @@
   <%- include('includes/header', { cabecalho: 'O meu perfil' }) %>
   <main class="admin-main">
     <% if (aviso) { %><p class="aviso" role="status"><%= aviso %></p><% } %>
-    <% if (erro) { %><p role="alert"><%= erro %></p><% } %>
+    <% if (locals.trocarSenha) { %>
+      <p class="perfil-aviso" role="status"><strong>Escolha uma palavra-passe nova para continuar.</strong> A sua palavra-passe é temporária: até a trocar, só tem acesso a esta página.</p>
+    <% } %>
+    <% if (erro) { %><p class="entrar-erro" role="alert"><%= erro %></p><% } %>
 
     <section class="perfil-cartao">
       <span class="perfil-avatar perfil-avatar--grande" aria-hidden="true"><%= perfil.nome[0] %><%= perfil.sobrenome[0] %></span>
       <div class="perfil-cabecalho">
         <h2><%= perfil.nome %> <%= perfil.sobrenome %></h2>
-        <p>Agente · NIP <strong><%= perfil.nip %></strong> · <%= perfil.provincia_nome %></p>
+        <p><%= perfil.papel === 'gestor' ? 'Gestor' : 'Agente' %> · NIP <strong><%= perfil.nip %></strong> · <%= perfil.provincia_nome %></p>
       </div>
       <dl class="caso-dados perfil-dados">
         <div><dt>Email</dt><dd><%= perfil.email %></dd></div>
@@ -36,7 +39,7 @@
         <h2>Alterar palavra-passe</h2>
         <form class="form-senha" action="/admin/perfil/senha" method="post">
           <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
-          <label>Palavra-passe atual <input type="password" name="atual" required autocomplete="current-password"></label>
+          <label><%= locals.trocarSenha ? 'Palavra-passe temporária' : 'Palavra-passe atual' %> <input type="password" name="atual" required autocomplete="current-password" <%= locals.trocarSenha ? 'autofocus' : '' %>></label>
           <label>Nova palavra-passe <input type="password" name="nova" required minlength="12" autocomplete="new-password"></label>
           <label>Confirmar nova palavra-passe <input type="password" name="confirmacao" required minlength="12" autocomplete="new-password"></label>
           <p class="nota">Pelo menos 12 caracteres. Depois de <%= regras.senhaErradaNoPerfil.limite %> tentativas erradas a sessão é encerrada por segurança.</p>

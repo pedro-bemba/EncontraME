@@ -24,6 +24,15 @@ const TIPOS = {
   senha_alterada: 'Palavra-passe alterada',
   senha_errada_perfil: 'Palavra-passe errada no perfil',
   acesso_movel: 'Acesso recusado (telemóvel ou tablet)',
+  login_desativado: 'Entrada recusada (conta desativada)',
+  agente_criado: 'Agente criado',
+  agente_desativado: 'Agente desativado',
+  agente_ativado: 'Agente reativado',
+  senha_redefinida: 'Palavra-passe redefinida pelo gestor',
+  caso_encerrado_familia: 'Caso encerrado por quem reportou',
+  conta_alterada: 'Conta de cidadão alterada',
+  recuperacao_pedida: 'Recuperação de palavra-passe pedida',
+  recuperacao_concluida: 'Palavra-passe recuperada',
 };
 
 const ipDe = (req) => req.ip || req.socket?.remoteAddress || null;

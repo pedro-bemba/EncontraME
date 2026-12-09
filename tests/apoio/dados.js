@@ -10,8 +10,9 @@ const RAIZ = path.join(__dirname, '..', '..');
 const FOTO = 'teste-e2e.webp';
 const AGENTE = { email: 'e2e-agente@teste.local', senha: 'senha-do-agente-e2e-1' };
 const CIDADAO_DO_CASO = '+244 999 000 333';
-// contas criadas pelos próprios testes do cidadão
-const NUMERO_DO_CIDADAO = '999000111';
+// contas de cidadão criadas pelos próprios testes (telefones de teste e emails e2e-…@teste.local)
+const TELEFONES_DE_TESTE = ['+244 999 000 111', '+244 999 000 333', '+244 999 000 444'];
+const EMAILS_DE_TESTE = 'e2e-%@teste.local';
 // identificadores usados em tentativas falhadas (registos a apagar no fim)
 const ALVOS = [AGENTE.email, 'nao-existe@teste.local', 'ninguem-aqui@teste.local', '+244 923 000 000'];
 
@@ -20,7 +21,7 @@ async function preparar() {
   if (!luanda) throw new Error('Faltam as províncias: npm run seed:localizacoes');
   const admin = await administradores.registar({
     nome: 'Agente', sobrenome: 'E2E', bi: '999999999LA999', nip: 'E2E-TESTE', aniversario: '1985-01-01',
-    telefone: '999 000 222', email: AGENTE.email, senha: AGENTE.senha, provincia: luanda.id,
+    telefone: '999 000 222', email: AGENTE.email, senha: AGENTE.senha, provincia: luanda.id, papel: 'gestor',
   });
   const [u] = await db.query('insert into usuarios set ?', [{
     nome_completo: 'Cidadão E2E', telefone: CIDADAO_DO_CASO, senha: await gerarHash('x'.repeat(20)), aniversario: '1990-01-01', provincia: luanda.id,
@@ -60,24 +61,24 @@ async function apagarPessoasDe(usuarios) {
 
 // apaga tudo o que os testes criaram, incluindo as tentativas falhadas (que bloqueariam o IP local)
 async function limpar() {
-  const [[agente]] = await db.query('select id from administradores where email = ?', [AGENTE.email]);
+  const [agentes] = await db.query('select id from administradores where email like ?', [EMAILS_DE_TESTE]);
   const [cidadaos] = await db.query(
-    "select id from usuarios where telefone = ? or replace(replace(telefone, ' ', ''), '+', '') like ?",
-    [CIDADAO_DO_CASO, `%${NUMERO_DO_CIDADAO}`]
+    'select id from usuarios where telefone in (?) or email like ?', [TELEFONES_DE_TESTE, EMAILS_DE_TESTE]
   );
+  const idsAgentes = agentes.map((a) => a.id);
   const ids = cidadaos.map((c) => c.id);
   const [registos] = await db.query(
-    `delete from registos where alvo in (?) or admin = ? or usuario in (?) or alvo like ?`,
-    [ALVOS, agente?.id ?? 0, ids.length ? ids : [0], `%${NUMERO_DO_CIDADAO.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3')}%`]
+    'delete from registos where alvo in (?) or alvo in (?) or alvo like ? or admin in (?) or usuario in (?)',
+    [ALVOS, TELEFONES_DE_TESTE, EMAILS_DE_TESTE, idsAgentes.length ? idsAgentes : [0], ids.length ? ids : [0]]
   );
   const pessoas = await apagarPessoasDe(ids);
   if (ids.length) await db.query('delete from usuarios where id in (?)', [ids]);
-  if (agente) {
-    await db.query('update casos set admin = null where admin = ?', [agente.id]);
-    await db.query('delete from administradores where id = ?', [agente.id]);
+  if (idsAgentes.length) {
+    await db.query('update casos set admin = null where admin in (?)', [idsAgentes]);
+    await db.query('delete from administradores where id in (?)', [idsAgentes]);
   }
   fs.rmSync(path.join(RAIZ, 'assets/uploads/fotos', FOTO), { force: true });
-  return { agente: agente ? 1 : 0, cidadaos: ids.length, pessoas, registos: registos.affectedRows };
+  return { agentes: idsAgentes.length, cidadaos: ids.length, pessoas, registos: registos.affectedRows };
 }
 
 module.exports = { preparar, prepararPaginas, limpar, fechar: () => db.end() };

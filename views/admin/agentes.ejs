@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt">
+<%- include('includes/head') %>
+<body class="admin">
+<%- include('includes/sideBar') %>
+<div class="admin-principal">
+  <%- include('includes/header', { cabecalho: 'Agentes' }) %>
+  <main class="admin-main">
+    <% if (aviso) { %><p class="aviso" role="status"><%= aviso %></p><% } %>
+    <section class="painel-bloco">
+      <div class="registos-topo">
+        <h2>Agentes da plataforma</h2>
+        <div class="agentes-acoes">
+          <form class="admin-filtros" action="/admin/agentes" method="get" role="search">
+            <input type="search" name="q" value="<%= q %>" placeholder="Nome, NIP ou email" aria-label="Pesquisar agentes">
+            <button class="botao botao--secundario">Pesquisar</button>
+          </form>
+          <a class="botao" href="/admin/agentes/novo">+ Novo agente</a>
+        </div>
+      </div>
+      <p class="nota"><%= paginacao.total %> conta<%= paginacao.total === 1 ? '' : 's' %><%= q ? ` encontrada${paginacao.total === 1 ? '' : 's'} para "${q}"` : '' %>. Desativar um agente termina de imediato as sessões abertas. Redefinir a palavra-passe gera uma temporária, que o agente tem de trocar ao entrar.</p>
+      <div class="tabela-registos">
+        <table class="tabela-agentes">
+          <thead>
+            <tr><th>Agente</th><th>Contacto</th><th>Província</th><th>Papel</th><th>Estado</th><th>Última entrada</th><th><span class="sr-only">Ações</span></th></tr>
+          </thead>
+          <tbody>
+            <% agentes.forEach(a => { const proprio = a.id === eu; %>
+              <tr class="<%= a.ativo ? '' : 'agente--inativo' %>">
+                <td><strong><%= a.nome %> <%= a.sobrenome %></strong><br><span class="nota">NIP <%= a.nip %><%= proprio ? ' · você' : '' %></span></td>
+                <td><%= a.email %><br><span class="nota"><%= a.telefone %></span></td>
+                <td><%= a.provincia_nome %></td>
+                <td><span class="papel papel--<%= a.papel %>"><%= a.papel === 'gestor' ? 'Gestor' : 'Agente' %></span></td>
+                <td>
+                  <% if (!a.ativo) { %><span class="estado-conta estado-conta--inativo">Desativado</span>
+                  <% } else if (a.trocar_senha) { %><span class="estado-conta estado-conta--pendente">A aguardar nova palavra-passe</span>
+                  <% } else { %><span class="estado-conta estado-conta--ativo">Ativo</span><% } %>
+                </td>
+                <td class="nowrap"><%= a.ultima_entrada || 'Nunca entrou' %></td>
+                <td>
+                  <% if (!proprio) { %>
+                    <div class="acoes-agente">
+                      <form action="/admin/agentes/<%= a.id %>/estado" method="post"
+                            data-confirmar="<%= a.ativo ? `Desativar ${a.nome} ${a.sobrenome}? As sessões abertas terminam de imediato.` : `Reativar ${a.nome} ${a.sobrenome}?` %>">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+                        <input type="hidden" name="voltar" value="<%= voltar %>">
+                        <input type="hidden" name="acao" value="<%= a.ativo ? 'desativar' : 'ativar' %>">
+                        <button class="botao botao--pequeno <%= a.ativo ? 'botao--perigo' : 'botao--secundario' %>"><%= a.ativo ? 'Desativar' : 'Reativar' %></button>
+                      </form>
+                      <% if (a.ativo) { %>
+                        <form action="/admin/agentes/<%= a.id %>/senha" method="post"
+                              data-confirmar="Gerar uma palavra-passe temporária para <%= a.nome %> <%= a.sobrenome %>? A atual deixa de funcionar e as sessões abertas terminam.">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+                          <input type="hidden" name="voltar" value="<%= voltar %>">
+                          <button class="botao botao--pequeno botao--secundario">Redefinir palavra-passe</button>
+                        </form>
+                      <% } %>
+                    </div>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <%- include('../partials/paginacao', { paginacao, rotulo: 'agentes' }) %>
+      <% if (!agentes.length) { %><p class="vazio">Nenhum agente encontrado.</p><% } %>
+    </section>
+  </main>
+</div>
+</body>
+</html>

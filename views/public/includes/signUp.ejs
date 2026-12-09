@@ -3,7 +3,7 @@
   <h2>Criar conta</h2>
   <label>Nome completo <input name="nome_completo" value="<%= dados.nome_completo || '' %>" required maxlength="150" autocomplete="name"></label>
   <label>Telefone <input type="tel" name="telefone" value="<%= dados.telefone || '' %>" placeholder="923 456 789" required maxlength="20" autocomplete="tel"></label>
-  <label>Email (opcional) <input type="email" name="email" value="<%= dados.email || '' %>" maxlength="255" autocomplete="email"></label>
+  <label>Email (opcional, permite recuperar a palavra-passe) <input type="email" name="email" value="<%= dados.email || '' %>" maxlength="255" autocomplete="email"></label>
   <label>Data de nascimento <input type="date" name="aniversario" value="<%= dados.aniversario || '' %>" required min="1900-01-01" max="<%= new Date().toISOString().slice(0, 10) %>"></label>
   <label>Província
     <select name="provincia" required>

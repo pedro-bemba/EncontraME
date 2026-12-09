@@ -57,6 +57,15 @@ module.exports = {
     return Number(total);
   },
 
+  async abertoDoUsuario(pessoaId, usuarioId) {
+    const [[linha]] = await db.query(
+      `select c.id from casos c join pessoas p on p.id = c.pessoa
+       where p.id = ? and p.usuario = ? and c.estado = 'em andamento'`,
+      [pessoaId, usuarioId]
+    );
+    return linha || null;
+  },
+
   async contarPorEstado() {
     const [linhas] = await db.query('select estado, count(*) as total from casos group by estado');
     return Object.fromEntries(linhas.map((l) => [l.estado, Number(l.total)]));

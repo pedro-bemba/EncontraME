@@ -185,3 +185,32 @@ body.admin-entrar .botao{justify-self:stretch}
 .computador-aviso p{margin:0;color:var(--suave);font-size:.95rem}
 .computador-icone{display:grid;place-items:center;width:64px;height:64px;border-radius:18px;background:#e8eef5;color:var(--azul-2)}
 .computador-icone svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Gestão de agentes ---------- */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tabela-agentes td{vertical-align:middle}
+.agente--inativo td{color:var(--suave);background:#f8fafc}
+.papel,.estado-conta{display:inline-block;padding:.2rem .55rem;border-radius:999px;font-size:.76rem;font-weight:700;white-space:nowrap}
+.papel--gestor{background:#e8eef5;color:var(--azul-2)}
+.papel--agente{background:var(--fundo);color:var(--suave)}
+.estado-conta--ativo{background:#e7f6ee;color:#14532d}
+.estado-conta--inativo{background:#eef1f4;color:var(--suave)}
+.estado-conta--pendente{background:#fff4e0;color:#92400e}
+.acoes-agente{display:grid;gap:.4rem;justify-items:stretch;min-width:12rem}
+.acoes-agente .botao{width:100%;white-space:nowrap}
+.acoes-agente form{margin:0}
+.botao--perigo{background:#fff;color:var(--vermelho);box-shadow:inset 0 0 0 1.5px #f3b4ae}
+.botao--perigo:hover{background:var(--rosa)}
+.painel-estreito{max-width:760px}
+.form-agente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1rem}
+.form-agente-largo,.form-agente-acoes{grid-column:1 / -1}
+.form-agente-acoes{display:flex;justify-content:flex-end;gap:.6rem}
+@media (max-width:700px){.form-agente{grid-template-columns:1fr}}
+.senha-temporaria{display:grid;gap:.6rem;justify-items:start}
+.senha-temporaria h2{margin:0}
+.senha-temporaria-valor{margin:0}
+.senha-temporaria-valor code{display:inline-block;padding:.7rem 1rem;border-radius:var(--raio-pequeno);background:var(--azul);color:#fff;font-size:1.35rem;letter-spacing:.06em;user-select:all}
+.perfil-aviso{margin:0 0 1.25rem;padding:.9rem 1rem;border-radius:var(--raio-pequeno);background:#fff4e0;color:#78350f;border-left:4px solid #d97706;font-weight:500}
+.entrar-nota{margin:0;text-align:center;color:var(--suave);font-size:.88rem}
+.agentes-acoes{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.agentes-acoes .admin-filtros{flex:1 1 280px;max-width:none}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt">
+<%- include("includes/head") %>
+<body>
+<%- include("includes/navBar") %>
+<main class="conta">
+  <div class="conta-topo">
+    <div class="secao-titulo">
+      <h1>Os meus casos</h1>
+      <p>Acompanhe os desaparecimentos que registou. Se a pessoa já foi encontrada, avise-nos para o caso deixar de ser público.</p>
+    </div>
+    <a class="botao" href="/reportar">Registar novo caso</a>
+  </div>
+  <% if (aviso) { %><p class="conta-aviso" role="status"><%= aviso %></p><% } %>
+
+  <% if (casos.length) { %>
+    <ul class="meus-casos">
+      <% casos.forEach(c => { const aberto = c.estado === 'em andamento'; %>
+        <li class="meu-caso <%= aberto ? '' : 'meu-caso--fechado' %>">
+          <img src="/fotos/<%= encodeURIComponent(c.foto) %>" alt="" width="88" height="88" loading="lazy">
+          <div class="meu-caso-info">
+            <h2><%= c.nome %> <%= c.sobrenome %></h2>
+            <p class="nota"><%= [c.municipio_nome, c.provincia_nome].filter(Boolean).join(', ') %> · registado em <%= c.registado_em %></p>
+            <p><span class="situacao situacao--<%= c.estado.replace(/ /g, '-') %>"><%= c.rotulo %></span> <span class="nota"><%= c.explicacao %> Última atualização: <%= c.atualizado_em %>.</span></p>
+          </div>
+          <% if (aberto) { %>
+            <div class="meu-caso-acoes">
+              <a class="botao botao--secundario botao--pequeno" href="/pessoas/<%= c.id %>">Ver página pública</a>
+              <form action="/conta/casos/<%= c.id %>/encontrada" method="post"
+                    data-confirmar="Confirma que <%= c.nome %> <%= c.sobrenome %> foi encontrado(a)? O caso fecha e deixa de aparecer no site.">
+                <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+                <button class="botao botao--pequeno">A pessoa foi encontrada</button>
+              </form>
+            </div>
+          <% } %>
+        </li>
+      <% }) %>
+    </ul>
+  <% } else { %>
+    <p class="vazio">Ainda não registou nenhum caso.</p>
+  <% } %>
+
+  <section id="conta" class="conta-dados" aria-labelledby="conta-titulo">
+    <div class="secao-titulo">
+      <h2 id="conta-titulo">A minha conta</h2>
+      <p><%= dadosDaConta.nome_completo %> · <%= dadosDaConta.telefone %></p>
+    </div>
+    <div class="duas">
+      <form class="formulario" action="/conta/email" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+        <h3>Email</h3>
+        <p class="nota">Com um email associado pode recuperar a palavra-passe se a esquecer.</p>
+        <% if (erro && secao === 'email') { %><p role="alert"><%= erro %></p><% } %>
+        <label>Email <input type="email" name="email" value="<%= dadosDaConta.email || '' %>" maxlength="255" autocomplete="email" placeholder="nome@exemplo.com"></label>
+        <button class="botao">Guardar email</button>
+      </form>
+      <form class="formulario" action="/conta/senha" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+        <h3>Palavra-passe</h3>
+        <% if (erro && secao === 'senha') { %><p role="alert"><%= erro %></p><% } %>
+        <label>Palavra-passe atual <input type="password" name="atual" required autocomplete="current-password"></label>
+        <label>Nova palavra-passe <input type="password" name="nova" required minlength="8" autocomplete="new-password"></label>
+        <label>Confirmar nova palavra-passe <input type="password" name="confirmacao" required minlength="8" autocomplete="new-password"></label>
+        <button class="botao">Alterar palavra-passe</button>
+      </form>
+    </div>
+  </section>
+</main>
+<%- include("includes/footer") %>
+<script src="/js/confirmar.js" defer></script>
+</body>
+</html>

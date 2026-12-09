@@ -10,6 +10,9 @@
     <a href="/#faq">Perguntas</a>
   </div>
   <div class="nav-conta">
+    <% if (locals.conta?.tipo === 'usuario') { %>
+      <a class="nav-meus-casos" href="/conta">Os meus casos</a>
+    <% } %>
     <% if (locals.conta) { %>
       <form action="/auth/sair" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken() %>"><button class="botao botao--pequeno">Sair</button></form>
     <% } else { %>

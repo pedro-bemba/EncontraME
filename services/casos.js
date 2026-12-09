@@ -42,4 +42,16 @@ async function mudarEstado(id, estado, adminId, observacao) {
   return antes;
 }
 
-module.exports = { estados, rotulos, validar, listar, contar, mudarEstado };
+// quem reportou indica que a pessoa foi encontrada: o caso fecha e deixa de ser público
+// (a polícia pode reabri-lo). Devolve o caso, ou null se não for deste cidadão ou já estiver fechado.
+async function encerrarPelaFamilia(pessoaId, usuarioId) {
+  const caso = await Casos.abertoDoUsuario(pessoaId, usuarioId);
+  if (!caso) return null;
+  await Casos.atualizar(caso.id, {
+    estado: 'resolvido',
+    observacao: 'Indicado por quem reportou: a pessoa foi encontrada. A polícia pode reabrir o caso se for preciso.',
+  });
+  return caso;
+}
+
+module.exports = { estados, rotulos, validar, listar, contar, mudarEstado, encerrarPelaFamilia };

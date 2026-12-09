@@ -260,3 +260,32 @@ a.paginacao-numero:focus-visible,a.paginacao-passo:focus-visible{outline:3px sol
   /* no telemóvel ficam só as setas e a página atual */
   .paginacao li:has(a.paginacao-numero),.paginacao li:has(.paginacao-reticencias){display:none}
 }
+
+/* ---------- Os meus casos e a minha conta ---------- */
+.conta-topo{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1.25rem}
+.conta-topo .secao-titulo{margin:0;max-width:60ch}
+.conta-topo h1{margin:0;font-size:clamp(1.6rem,3vw,2.1rem);color:var(--azul)}
+.conta-aviso{margin:0 0 1.25rem;padding:.85rem 1rem;border-radius:var(--raio-pequeno);background:#e7f6ee;color:#14532d;border-left:4px solid #16a34a;font-weight:500}
+.meus-casos{display:grid;gap:.85rem;margin:0;padding:0;list-style:none}
+.meu-caso{display:grid;grid-template-columns:88px minmax(0,1fr) auto;align-items:center;gap:1.1rem;padding:1rem;background:#fff;border-radius:var(--raio);box-shadow:var(--sombra)}
+.meu-caso img{width:88px;height:88px;border-radius:12px;object-fit:cover;background:#e6ebf0}
+.meu-caso h2{margin:0;font-size:1.15rem;color:var(--azul)}
+.meu-caso p{margin:.2rem 0 0}
+.meu-caso--fechado{opacity:.8}
+.meu-caso-acoes{display:flex;flex-direction:column;gap:.45rem;align-items:stretch}
+.meu-caso-acoes form{margin:0;display:grid}
+.situacao{display:inline-block;margin-right:.35rem;padding:.15rem .6rem;border-radius:999px;font-size:.8rem;font-weight:700}
+.situacao--em-andamento{background:#e8eef5;color:var(--azul-2)}
+.situacao--resolvido{background:#e7f6ee;color:#14532d}
+.situacao--arquivado,.situacao--cancelado,.situacao--falsamente-reportado{background:#eef1f4;color:var(--suave)}
+.conta-dados{margin-top:3rem}
+.conta-dados h3{margin:0;color:var(--azul)}
+.formulario--estreito{max-width:520px}
+.formulario-ligacao{justify-self:center;font-size:.92rem}
+.nav-meus-casos{color:#fff;font-weight:600;text-decoration:none;margin-right:.75rem;white-space:nowrap}
+.nav-meus-casos:hover{text-decoration:underline}
+@media (max-width:640px){
+  .meu-caso{grid-template-columns:64px minmax(0,1fr)}
+  .meu-caso img{width:64px;height:64px}
+  .meu-caso-acoes{grid-column:1 / -1}
+}

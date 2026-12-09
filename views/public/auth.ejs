@@ -5,6 +5,7 @@
 <%- include("includes/navBar") %>
 <main>
   <% if (locals.erro) { %><p role="alert"><strong><%= erro %></strong></p><% } %>
+  <% if (locals.aviso) { %><p class="conta-aviso" role="status"><%= aviso %></p><% } %>
   <div class="duas">
     <form class="formulario" action="/auth/entrar" method="post">
       <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
@@ -12,6 +13,7 @@
       <label>Telefone <input type="tel" name="telefone" value="<%= entrar.telefone || '' %>" placeholder="923 456 789" required autocomplete="tel"></label>
       <label>Palavra-passe <input type="password" name="senha" required autocomplete="current-password"></label>
       <button class="botao">Entrar</button>
+      <a class="formulario-ligacao" href="/auth/recuperar">Esqueci-me da palavra-passe</a>
     </form>
     <%- include('includes/signUp') %>
   </div>

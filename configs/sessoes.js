@@ -58,4 +58,16 @@ class LojaDeSessoes extends session.Store {
   }
 }
 
+// termina todas as sessões de uma conta (ex.: agente desativado, palavra-passe redefinida);
+// "exceto" mantém a sessão atual de quem fez a alteração
+async function terminarSessoesDe(tipo, id, exceto = null) {
+  const [resultado] = await db.query(
+    `delete from sessoes
+     where json_value(dados, '$.conta.tipo') = ? and json_value(dados, '$.conta.id') = ? and id <> ?`,
+    [tipo, String(id), exceto || '']
+  );
+  return resultado.affectedRows;
+}
+
 module.exports = LojaDeSessoes;
+module.exports.terminarSessoesDe = terminarSessoesDe;

@@ -5,9 +5,11 @@ const seguranca = require('../../services/seguranca');
 const { normalizar } = require('../../services/telefone');
 
 // "dados" repõe o que foi escrito (nunca a palavra-passe) quando há um erro
-async function mostrar(res, { erro = null, status = 200, dados = {}, entrar = {} } = {}) {
+const AVISOS = { senha: 'Palavra-passe alterada. Já pode entrar com a nova.' };
+
+async function mostrar(res, { erro = null, status = 200, dados = {}, entrar = {}, aviso = null } = {}) {
   res.status(status).render('public/auth', {
-    titulo: 'Entrar', erro, dados, entrar, provincias: await localizacoes.provincias(),
+    titulo: 'Entrar', erro, aviso, dados, entrar, provincias: await localizacoes.provincias(),
   });
 }
 
@@ -22,7 +24,7 @@ async function concluir(req, res, id) {
 // quem já entrou não precisa de voltar a entrar nem de criar conta
 exports.formulario = (req, res) => {
   if (req.session.conta?.tipo === 'usuario') return res.redirect(interno(req.session.voltarPara));
-  return mostrar(res);
+  return mostrar(res, { aviso: AVISOS[req.query.aviso] || null });
 };
 
 exports.registar = async (req, res) => {

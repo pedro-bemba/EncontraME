@@ -76,6 +76,9 @@ create table administradores(
     foto varchar(255),
     senha varchar(255) not null,
     provincia int not null,
+    papel enum('agente','gestor') not null default 'agente',
+    ativo boolean not null default true,
+    trocar_senha boolean not null default false,
     criado_em timestamp not null default current_timestamp,
     atualizado_em timestamp not null default current_timestamp on update current_timestamp,
     foreign key (provincia) references provincias(id)
@@ -118,4 +121,15 @@ create table if not exists sessoes(
     dados text not null,
     expira bigint unsigned not null,
     index (expira)
+);
+
+create table if not exists recuperacoes(
+    id int primary key auto_increment,
+    usuario int not null,
+    hash char(64) not null unique,
+    expira bigint unsigned not null,
+    usado_em timestamp null,
+    criado_em timestamp not null default current_timestamp,
+    index (usuario, criado_em),
+    foreign key (usuario) references usuarios(id) on delete cascade
 );

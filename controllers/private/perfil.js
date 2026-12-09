@@ -4,6 +4,7 @@ const Administradores = require('../../models/administradores');
 const Registos = require('../../models/registos');
 const iniciarSessao = require('../../middlewares/iniciarSessao');
 const { encerrar } = require('../../middlewares/exigirAdmin');
+const { terminarSessoesDe } = require('../../configs/sessoes');
 
 async function mostrar(req, res, { erro = null, status = 200 } = {}) {
   const id = req.session.conta.id;
@@ -36,9 +37,11 @@ exports.alterarSenha = async (req, res) => {
   }
 
   await seguranca.registar(req, { tipo: 'senha_alterada', admin: id });
-  // nova sessão depois de mudar a senha
+  const eraTemporaria = res.locals.trocarSenha;
+  // nova sessão depois de mudar a senha; as outras sessões desta conta terminam
   await iniciarSessao(req, { id, tipo: 'admin' });
   seguranca.marcarSessao(req);
-  req.session.aviso = 'Palavra-passe alterada com sucesso.';
-  res.redirect('/admin/perfil');
+  await terminarSessoesDe('admin', id, req.sessionID);
+  req.session.aviso = eraTemporaria ? 'Palavra-passe definida. Já tem acesso a toda a área da polícia.' : 'Palavra-passe alterada com sucesso.';
+  res.redirect(eraTemporaria ? '/admin' : '/admin/perfil');
 };

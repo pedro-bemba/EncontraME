@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt">
+<%- include('includes/head') %>
+<body class="admin">
+<%- include('includes/sideBar') %>
+<div class="admin-principal">
+  <%- include('includes/header', { cabecalho: 'Novo agente' }) %>
+  <main class="admin-main">
+    <section class="painel-bloco painel-estreito">
+      <h2>Dados do agente</h2>
+      <p class="nota">O agente recebe uma palavra-passe temporária, que aparece no fim e tem de ser trocada na primeira entrada.</p>
+      <% if (erro) { %><p class="entrar-erro" role="alert"><%= erro %></p><% } %>
+      <form class="form-agente" action="/admin/agentes" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+        <label>Nome <input name="nome" value="<%= dados.nome || '' %>" required maxlength="100"></label>
+        <label>Sobrenome <input name="sobrenome" value="<%= dados.sobrenome || '' %>" required maxlength="100"></label>
+        <label>NIP <input name="nip" value="<%= dados.nip || '' %>" required maxlength="50"></label>
+        <label>BI <input name="bi" value="<%= dados.bi || '' %>" required maxlength="14"></label>
+        <label>Email institucional <input type="email" name="email" value="<%= dados.email || '' %>" required maxlength="255"></label>
+        <label>Telefone <input type="tel" name="telefone" value="<%= dados.telefone || '' %>" required maxlength="20" placeholder="923 456 789"></label>
+        <label>Data de nascimento <input type="date" name="aniversario" value="<%= dados.aniversario || '' %>" required min="1900-01-01" max="<%= new Date().toISOString().slice(0, 10) %>"></label>
+        <label>Província
+          <select name="provincia" required>
+            <option value="">Escolha</option>
+            <% provincias.forEach(p => { %><option value="<%= p.id %>" <%= String(p.id) === dados.provincia ? 'selected' : '' %>><%= p.nome %></option><% }) %>
+          </select>
+        </label>
+        <label class="form-agente-largo">Papel
+          <select name="papel">
+            <option value="agente" <%= dados.papel !== 'gestor' ? 'selected' : '' %>>Agente: trata os casos</option>
+            <option value="gestor" <%= dados.papel === 'gestor' ? 'selected' : '' %>>Gestor: trata os casos e gere os agentes</option>
+          </select>
+        </label>
+        <div class="form-agente-acoes">
+          <a class="botao botao--secundario" href="/admin/agentes">Cancelar</a>
+          <button class="botao">Criar agente</button>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+</body>
+</html>
