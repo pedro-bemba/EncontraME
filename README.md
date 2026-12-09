@@ -160,6 +160,8 @@ Se já tinha pessoas de demonstração criadas antes dos municípios, `node seed
 
 As contas de demonstração têm palavras-passe aleatórias que não são mostradas: servem só para preencher o site.
 
+Para pôr o site em produção (HTTPS, serviço, cópias de segurança), siga o guia [`docs/PRODUCAO.md`](docs/PRODUCAO.md).
+
 ## Executar
 
 ```bash
@@ -191,7 +193,9 @@ encontra_me/
 ├── schema/              # SQL da base de dados e migrações
 ├── scripts/             # utilitários (gerar os ícones, normalizar telefones)
 ├── seeds/               # dados iniciais e de demonstração
-└── tests/               # testes de ponta a ponta (npm test)
+├── tests/               # testes de ponta a ponta (npm test)
+├── deploy/              # Nginx, systemd, utilizador da base e cópias de segurança
+└── docs/                # guia de produção (PRODUCAO.md)
 ```
 
 O pedido segue o caminho **rota → controller → service → model**. Só `assets/css`, `assets/js` e `assets/images` são servidas como estáticas; as fotos enviadas são servidas em `/fotos`.
