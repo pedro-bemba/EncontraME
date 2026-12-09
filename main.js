@@ -15,7 +15,19 @@ async function verificarSessoes() {
 }
 
 verificarSessoes().then(() => {
-  app.listen(port, () => {
+  const servidor = app.listen(port, () => {
     console.log(`Servidor em http://localhost:${port}`);
   });
+
+  // ao desligar (Ctrl+C, reinício do nodemon, systemd…) termina os pedidos em curso e fecha a base
+  let aDesligar = false;
+  for (const sinal of ['SIGINT', 'SIGTERM']) {
+    process.on(sinal, () => {
+      if (aDesligar) return;
+      aDesligar = true;
+      servidor.close(() => db.end().finally(() => process.exit(0)));
+      // se algum pedido ficar preso, sai na mesma
+      setTimeout(() => process.exit(0), 5000).unref();
+    });
+  }
 });

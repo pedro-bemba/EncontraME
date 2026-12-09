@@ -6,6 +6,11 @@ const registos = require('../../controllers/private/registos');
 const exigirAdmin = require('../../middlewares/exigirAdmin');
 const carregarPainel = require('../../middlewares/carregarPainel');
 const limitar = require('../../middlewares/limitar');
+const exigirComputador = require('../../middlewares/exigirComputador');
+
+// só computadores; o aviso para telemóveis e tablets fica fora da regra
+router.get('/computador', (req, res) => exigirComputador.mostrarAviso(req, res));
+router.use(exigirComputador);
 
 router.get('/entrar', auth.formulario);
 router.post('/entrar', limitar({ nome: 'entrar-policia', maximo: 30, minutos: 15 }), auth.entrar);

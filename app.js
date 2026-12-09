@@ -26,6 +26,11 @@ app.use(cabecalhos);
 // limite geral por IP, contra inundação de pedidos
 app.use(limitar({ nome: 'geral', maximo: 1200, minutos: 1 }));
 
+// os motores de pesquisa não indexam a área da polícia, as entradas nem o reporte
+app.get('/robots.txt', (req, res) => res.type('text/plain').send(
+  'User-agent: *\nDisallow: /admin\nDisallow: /auth\nDisallow: /reportar\nDisallow: /api\n'
+));
+
 // os browsers pedem o ícone na raiz do site
 app.get('/favicon.ico', (req, res) => res.sendFile(path.join(__dirname, 'assets', 'images', 'favicon', 'favicon.ico')));
 

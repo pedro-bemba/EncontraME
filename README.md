@@ -5,7 +5,7 @@
 A plataforma aproxima familiares, cidadãos e polícia num só lugar onde se consultam casos, se pesquisam pessoas e se acompanham os desaparecimentos.
 
 - **Área pública:** qualquer pessoa consulta e pesquisa os casos; os utilizadores registados podem reportar um desaparecimento.
-- **Área da polícia (`/admin`):** os agentes gerem os casos, mudam o seu estado e consultam os registos de segurança.
+- **Área da polícia (`/admin`):** os agentes gerem os casos, mudam o seu estado e consultam os registos de segurança. Só funciona num computador.
 
 **Objetivo principal:** usar a tecnologia para apoiar a divulgação de pessoas desaparecidas e mobilizar a sociedade.
 
@@ -14,12 +14,12 @@ A plataforma aproxima familiares, cidadãos e polícia num só lugar onde se con
 ## Funcionalidades
 
 **Área pública**
-- Página inicial com carrossel automático das pessoas desaparecidas, pesquisa por nome, filtro por província e município, e paginação (5 por página).
+- Página inicial com carrossel automático das pessoas desaparecidas, pesquisa por nome e filtro por província e município.
 - Página de detalhe de cada pessoa, com o contacto de quem reportou (publicado só com o seu consentimento).
 - Registo e entrada de cidadãos com o telefone, escrito em qualquer formato (`923 456 789`, `+244923456789`…).
 - Formulário para reportar um desaparecimento, com foto (JPG ou PNG, até 2 MB) e local (província, município e bairro, em cascata). A pessoa e o seu caso são gravados na mesma transação.
 
-**Área da polícia**
+**Área da polícia** (só em computador)
 - Painel de casos por estado: `em andamento`, `resolvido`, `cancelado`, `falsamente reportado` e `arquivado`, com filtro por nome, província e município, e paginação (5 por página). Depois de guardar um caso, o agente volta à mesma página e aos mesmos filtros.
 - Mudança de estado com observação, que fica associada ao agente responsável.
 - Perfil do agente com alteração da palavra-passe.
@@ -61,6 +61,7 @@ cp .env.example .env
 | `DB_USER`, `DB_PASSWORD` | Utilizador da base de dados com acesso à `encontra_me`. |
 | `SESSION_SECRET` | **Obrigatório.** A aplicação não arranca sem ele. Use um valor longo e aleatório. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Credenciais do primeiro administrador, usadas por `seeds/user_admin.js`. |
+| `SITE_URL` | Endereço público do site (ex.: `https://encontra-me.ao`), usado nas pré-visualizações quando um caso é partilhado no WhatsApp ou no Facebook. |
 | `TRUST_PROXY` | Só atrás de um proxy (Nginx, Cloudflare…): número de proxies à frente da aplicação, normalmente `1`. Sem isto, todos os visitantes parecem ter o IP do proxy, e os bloqueios por IP apanhariam toda a gente. |
 
 Para gerar um `SESSION_SECRET`:
@@ -178,7 +179,7 @@ O pedido segue o caminho **rota → controller → service → model**. Só `ass
 | Método | Caminho | Descrição |
 | --- | --- | --- |
 | GET | `/` | Página inicial, pesquisa e carrossel |
-| GET | `/pessoas/:id` | Detalhe de uma pessoa |
+| GET | `/pessoas/:id` | Detalhe de uma pessoa, com pré-visualização (Open Graph) para partilhar |
 | GET | `/reportar` | Formulário de desaparecimento (exige sessão) |
 | POST | `/reportar` | Grava a pessoa, a foto e o caso (exige sessão) |
 | GET | `/auth` | Entrar ou criar conta |
@@ -188,6 +189,7 @@ O pedido segue o caminho **rota → controller → service → model**. Só `ass
 
 | Método | Caminho | Descrição |
 | --- | --- | --- |
+| GET | `/admin/computador` | Aviso para quem abre a área da polícia num telemóvel ou tablet |
 | GET, POST | `/admin/entrar` | Entrada dos agentes |
 | GET | `/admin?estado=...` | Painel de casos por estado |
 | POST | `/admin/casos/:id` | Muda o estado e a observação de um caso |
@@ -199,7 +201,7 @@ O pedido segue o caminho **rota → controller → service → model**. Só `ass
 
 | Método | Caminho | Descrição |
 | --- | --- | --- |
-| GET | `/api/pessoas?q=&provincia=&municipio=&pagina=&porPagina=` | Pesquisa pública de pessoas (5 por página por omissão, até 50 com `porPagina`; total nos cabeçalhos `X-Total-Count`, `X-Total-Pages` e `X-Pagina`) |
+| GET | `/api/pessoas?q=&provincia=&municipio=&pagina=&porPagina=` | Pesquisa pública de pessoas (24 por omissão, até 50 com `porPagina`; total nos cabeçalhos `X-Total-Count`, `X-Total-Pages` e `X-Pagina`) |
 | GET | `/api/pessoas/:id` | Detalhe público de uma pessoa |
 | GET | `/api/provincias` | Lista das províncias |
 | GET | `/api/provincias/:id/municipios` | Municípios de uma província |
@@ -220,6 +222,7 @@ O pedido segue o caminho **rota → controller → service → model**. Só `ass
 | Travessia de pastas | Só `css`, `js`, `images` e as fotos são públicas. Os caminhos com `..` são recusados. |
 | Redirecionamento para outro site | Depois do login, o destino só pode ser uma página deste site. |
 | Inundação de pedidos e spam | Limites por IP: 1200 pedidos/min no total, 120/min na API e 20 contas novas por hora. Cada conta pode fazer no máximo 20 tentativas de reporte por hora. Os pedidos grandes são recusados (50 KB nos formulários). |
+| Dados da polícia em telemóveis | A área da polícia só abre num computador. Telemóveis e tablets são reconhecidos pelo browser e pelo cabeçalho `Sec-CH-UA-Mobile`, e os que se apresentam como computador (iPad, "versão para computador") pelo ecrã tátil sem rato. As tentativas ficam nos registos. |
 | Dados pessoais em cache | Páginas com sessão, de entrada e da polícia com `Cache-Control: no-store`. |
 | Fuga de informação nos erros | As páginas de erro só mostram mensagens escritas por nós. Os erros internos mostram um código de referência, e o detalhe fica na consola do servidor. |
 
@@ -245,12 +248,31 @@ Os erros 400, 403, 404, 413, 429 e 500 têm páginas próprias, com o aspeto do 
 
 O tratamento está em `middlewares/erros.js` e as páginas em `views/erros/`.
 
+## Testes
+
+```bash
+npm test          # mostra só as falhas
+npm test -- --tudo  # mostra todas as verificações
+```
+
+São 139 verificações de ponta a ponta, em quatro baterias:
+
+| Bateria | O que verifica |
+| --- | --- |
+| Cidadão | Criar conta, entrar, reportar um desaparecimento e ver a página da pessoa |
+| Polícia | Acesso, painel, casos, perfil e palavra-passe, sessões, e o bloqueio de telemóveis |
+| Segurança | CSRF, cabeçalhos, pedidos enormes, XSS, injeção de SQL, travessia de pastas e páginas de erro |
+| Paginação | As listas do painel e a API |
+
+Os testes usam a base de dados do `.env`. Criam um agente, um cidadão e casos temporários e apagam-nos sempre no fim, incluindo as tentativas falhadas que bloqueariam o IP local. Cada bateria arranca o seu próprio servidor numa porta livre. Em produção (`NODE_ENV=production`) os testes recusam-se a correr.
+
 ## Scripts
 
 | Comando | O que faz |
 | --- | --- |
 | `npm start` | Arranca o servidor |
 | `npm run dev` | Arranca com `nodemon` |
+| `npm test` | Corre os testes de ponta a ponta |
 | `npm run seed:localizacoes` | Carrega províncias, municípios e bairros |
 | `npm run seed:demo` | Gera pessoas e casos de demonstração |
 

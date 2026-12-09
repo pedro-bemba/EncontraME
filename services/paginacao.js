@@ -1,6 +1,6 @@
 // Paginação: lê o número da página e prepara as ligações para a vista (views/partials/paginacao.ejs).
 
-// itens por página em todas as listas (página inicial, painel, registos e API por omissão)
+// itens por página nas listas do painel da polícia (casos e registos)
 const POR_PAGINA = 5;
 
 // ?pagina= inválido ou em falta conta como a primeira

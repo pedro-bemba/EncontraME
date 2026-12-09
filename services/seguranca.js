@@ -23,6 +23,7 @@ const TIPOS = {
   alteracoes_em_massa: 'Alterações em massa',
   senha_alterada: 'Palavra-passe alterada',
   senha_errada_perfil: 'Palavra-passe errada no perfil',
+  acesso_movel: 'Acesso recusado (telemóvel ou tablet)',
 };
 
 const ipDe = (req) => req.ip || req.socket?.remoteAddress || null;

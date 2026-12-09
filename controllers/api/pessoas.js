@@ -1,9 +1,8 @@
 const pessoas = require('../../services/pessoas');
-const { POR_PAGINA } = require('../../services/paginacao');
 
-// lista paginada (?pagina=, ?porPagina= até 50, 5 por omissão); o total vai nos cabeçalhos X-Total-*
+// lista paginada (?pagina=, ?porPagina= até 50, 24 por omissão); o total vai nos cabeçalhos X-Total-*
 exports.listar = async (req, res) => {
-  const porPagina = Math.min(50, Math.max(1, Number.parseInt(req.query.porPagina, 10) || POR_PAGINA));
+  const porPagina = Math.min(50, Math.max(1, Number.parseInt(req.query.porPagina, 10) || 24));
   const { itens, paginacao } = await pessoas.pesquisar(req.query, { pagina: req.query.pagina, porPagina, caminho: '/api/pessoas' });
   res.set({
     'X-Total-Count': String(paginacao.total),
