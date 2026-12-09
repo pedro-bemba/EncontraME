@@ -62,6 +62,25 @@ Os emails nunca levam o BI, as observações internas da polícia nem o contacto
 - MariaDB 10.6+ ou MySQL 8+
 - npm
 
+## Início rápido (desenvolvimento)
+
+```bash
+git clone <url-do-repositorio> encontra_me && cd encontra_me
+npm install
+npm run preparar          # cria o .env (segredos aleatórios) e diz o que falta
+```
+
+O `npm run preparar` verifica a configuração, a ligação à base, as migrações, o gestor e os dados iniciais, carrega o que faltar e indica os comandos para o resto. Numa máquina nova, normalmente falta só:
+
+```bash
+sudo mariadb < schema/encontra_me.sql                       # base e tabelas
+npm run --silent preparar -- --sql-utilizador | sudo mariadb  # utilizador da base do .env
+npm run preparar -- --demo                                  # verifica tudo e junta dados de demonstração
+npm run dev
+```
+
+Em desenvolvimento, os emails (recuperação da palavra-passe e avisos) aparecem na consola do `npm run dev`, e não é preciso configurar SMTP. Os passos abaixo explicam cada parte em detalhe.
+
 ## Instalação
 
 ```bash
@@ -317,6 +336,7 @@ Os testes usam a base de dados do `.env`. Criam um agente, um cidadão e casos t
 
 | Comando | O que faz |
 | --- | --- |
+| `npm run preparar` | Prepara e verifica o ambiente de desenvolvimento (`-- --demo`, `-- --sql-utilizador`) |
 | `npm start` | Arranca o servidor |
 | `npm run dev` | Arranca com `nodemon` |
 | `npm test` | Corre os testes de ponta a ponta |

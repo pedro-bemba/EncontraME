@@ -4,6 +4,7 @@
   "description": "Plataforma para divulgar, pesquisar e gerir casos de pessoas desaparecidas em Angola.",
   "main": "main.js",
   "scripts": {
+    "preparar": "node scripts/preparar.js",
     "test": "node tests/correr.js",
     "start": "node main.js",
     "dev": "nodemon -e js,json,ejs main.js",
