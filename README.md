@@ -61,6 +61,7 @@ cp .env.example .env
 | `DB_USER`, `DB_PASSWORD` | Utilizador da base de dados com acesso à `encontra_me`. |
 | `SESSION_SECRET` | **Obrigatório.** A aplicação não arranca sem ele. Use um valor longo e aleatório. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Credenciais do primeiro administrador, usadas por `seeds/user_admin.js`. |
+| `TRUST_PROXY` | Só atrás de um proxy (Nginx, Cloudflare…): número de proxies à frente da aplicação, normalmente `1`. Sem isto, todos os visitantes parecem ter o IP do proxy, e os bloqueios por IP apanhariam toda a gente. |
 
 Para gerar um `SESSION_SECRET`:
 
@@ -206,20 +207,43 @@ O pedido segue o caminho **rota → controller → service → model**. Só `ass
 
 ## Segurança
 
-- Palavras-passe guardadas com `scrypt` e sal aleatório; comparação em tempo constante.
-- Nova sessão em cada login (contra a fixação de sessão); cookie `httpOnly`, `sameSite=lax`, `secure` em produção e duração de 2 horas.
-- Sessões guardadas na base de dados: um reinício do servidor (ou do `nodemon`) não termina as sessões abertas, e as expiradas são apagadas automaticamente.
-- Os dados são validados no servidor e não só no browser:
-  - o município tem de pertencer à província, e o bairro ao município;
-  - as datas de nascimento têm de ser passadas;
-  - os textos têm comprimento máximo;
-  - telefone e email têm de ter um formato válido.
-  Quando há um erro, o formulário mantém o que foi escrito, exceto a palavra-passe.
-- Fotos validadas pelo conteúdo do ficheiro (assinatura JPG/PNG), não pela extensão, e gravadas com um nome aleatório.
-- Bloqueio automático do login após 5 falhas por IP ou 10 por conta em 15 minutos.
-- Deteção de sinais de conta comprometida: palavra-passe atual errada repetidas vezes no perfil, ou muitas alterações de casos em pouco tempo.
-- Todos os eventos relevantes (entradas, falhas, bloqueios, alterações de casos e de palavra-passe) ficam na tabela `registos`, visível em `/admin/registos`.
-- O `.env`, as chaves e as fotos enviadas estão excluídos do Git.
+| Ataque | Proteção |
+| --- | --- |
+| Adivinhar palavras-passe (força bruta) | Bloqueio após 5 falhas por IP ou 10 por conta em 15 minutos, mais um limite de 30 tentativas por IP. Palavras-passe com `scrypt` e sal aleatório. |
+| Descobrir que contas existem | O login responde com a mesma mensagem e no mesmo tempo, quer a conta exista ou não. |
+| Roubo de sessão | Cookie `HttpOnly` e `SameSite=Lax`, `Secure` em produção, com o prefixo `__Host-` e um nome que não revela a tecnologia. Nova sessão em cada login e em cada mudança de palavra-passe. Sessão da polícia encerrada se o mesmo cookie aparecer noutro browser. Duração de 2 horas. |
+| CSRF (outro site a enviar formulários em nome do utilizador) | Cada formulário leva um código secreto da sessão (`_csrf`). Os pedidos que alteram dados e vêm de outra origem são recusados. |
+| XSS (scripts injetados) | O EJS escapa todo o texto. A Content-Security-Policy só deixa correr scripts e estilos do próprio site. |
+| Clickjacking | `frame-ancestors 'none'` e `X-Frame-Options: DENY`. |
+| Injeção de SQL | Todas as consultas usam parâmetros, e os nomes de colunas vêm de listas fixas. |
+| Ficheiros maliciosos | As fotos são validadas pelo conteúdo (assinatura JPG/PNG) e gravadas com um nome aleatório. São servidas com `nosniff`. Limite de 2 MB e de campos no formulário. |
+| Travessia de pastas | Só `css`, `js`, `images` e as fotos são públicas. Os caminhos com `..` são recusados. |
+| Redirecionamento para outro site | Depois do login, o destino só pode ser uma página deste site. |
+| Inundação de pedidos e spam | Limites por IP: 1200 pedidos/min no total, 120/min na API e 20 contas novas por hora. Cada conta pode fazer no máximo 20 tentativas de reporte por hora. Os pedidos grandes são recusados (50 KB nos formulários). |
+| Dados pessoais em cache | Páginas com sessão, de entrada e da polícia com `Cache-Control: no-store`. |
+| Fuga de informação nos erros | As páginas de erro só mostram mensagens escritas por nós. Os erros internos mostram um código de referência, e o detalhe fica na consola do servidor. |
+
+Todos os eventos relevantes (entradas, falhas, bloqueios, sessões suspeitas, alterações de casos e de palavras-passe) ficam na tabela `registos` e aparecem em `/admin/registos`.
+
+Ao criar um formulário `POST` novo, inclua o código CSRF:
+
+```ejs
+<input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+```
+
+Nos formulários com ficheiros, ponha este campo antes do campo do ficheiro.
+
+Os limites de pedidos ficam em memória: chegam para um servidor. Para correr vários processos, passe-os para Redis ou para a base de dados.
+
+## Páginas de erro
+
+Os erros 400, 403, 404, 413, 429 e 500 têm páginas próprias, com o aspeto do site:
+
+- **Área pública:** barra de navegação e rodapé.
+- **Área da polícia:** o fundo azul do login.
+- **API:** responde em JSON (`{ "erro": "..." }`).
+
+O tratamento está em `middlewares/erros.js` e as páginas em `views/erros/`.
 
 ## Scripts
 

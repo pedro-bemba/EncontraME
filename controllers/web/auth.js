@@ -11,15 +11,17 @@ async function mostrar(res, { erro = null, status = 200, dados = {}, entrar = {}
   });
 }
 
+const interno = (caminho) => (typeof caminho === 'string' && /^\/(?![\/\\])/.test(caminho) ? caminho : '/');
+
 async function concluir(req, res, id) {
-  const destino = req.session.voltarPara || '/';
+  const destino = interno(req.session.voltarPara);
   await iniciarSessao(req, { id, tipo: 'usuario' });
   res.redirect(destino);
 }
 
 // quem já entrou não precisa de voltar a entrar nem de criar conta
 exports.formulario = (req, res) => {
-  if (req.session.conta?.tipo === 'usuario') return res.redirect(req.session.voltarPara || '/');
+  if (req.session.conta?.tipo === 'usuario') return res.redirect(interno(req.session.voltarPara));
   return mostrar(res);
 };
 

@@ -6,6 +6,7 @@
 <main>
   <% if (erro) { %><p role="alert"><strong><%= erro %></strong></p><% } %>
   <form class="formulario" action="/reportar" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
     <h1>Registar pessoa desaparecida</h1>
     <p>Comunique também o desaparecimento à polícia. A foto e a descrição ficam públicas; não escreva moradas nem contactos.</p>
     <label>Nome <input name="nome" value="<%= dados.nome %>" required maxlength="100"></label>

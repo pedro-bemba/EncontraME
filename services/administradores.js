@@ -1,5 +1,5 @@
 const Administradores = require('../models/administradores');
-const { gerarHash, conferir } = require('./senhas');
+const { gerarHash, conferir, conferirConta } = require('./senhas');
 const { normalizar } = require('./telefone');
 const { ErroDeValidacao, exigir } = require('./erros');
 
@@ -15,7 +15,7 @@ async function registar(dados) {
 
 async function autenticar(email, senha) {
   const conta = await Administradores.procurarParaLogin(String(email || ''));
-  if (!conta || !(await conferir(String(senha || ''), conta.senha))) return null;
+  if (!(await conferirConta(String(senha || ''), conta?.senha))) return null;
   return Administradores.procurarPorId(conta.id);
 }
 

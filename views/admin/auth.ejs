@@ -4,6 +4,7 @@
 <body class="admin-entrar">
 <main>
   <form class="formulario" action="/admin/entrar" method="post">
+    <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
     <img class="marca-logo marca-logo--grande" src="/images/logo/emblema.webp" alt="Encontra-me" width="72" height="72">
     <h1>Área reservada à polícia</h1>
     <p>Acesso exclusivo para agentes autorizados. O agente que atualiza um caso fica identificado nesse caso.</p>

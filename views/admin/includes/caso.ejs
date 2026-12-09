@@ -30,6 +30,7 @@
     <% } %>
   </div>
   <form class="caso-acao" action="/admin/casos/<%= c.id %>" method="post">
+    <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
     <input type="hidden" name="voltar" value="<%= estado %>">
     <label>Estado
       <select name="estado">

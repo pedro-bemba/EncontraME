@@ -1,5 +1,5 @@
 const Casos = require('../models/casos');
-const { ErroDeValidacao } = require('./erros');
+const { ErroDeValidacao, limitar } = require('./erros');
 
 const estados = ['em andamento', 'resolvido', 'cancelado', 'falsamente reportado', 'arquivado'];
 const rotulos = {
@@ -29,6 +29,7 @@ async function contar() {
 // devolve o caso como estava antes, ou null se não existir
 async function mudarEstado(id, estado, adminId, observacao) {
   validar(estado);
+  limitar({ observacao }, { observacao: [2000, 'Observação'] });
   const antes = await Casos.procurarPorId(id);
   if (!antes) return null;
   await Casos.atualizar(id, { estado, admin: adminId, observacao: String(observacao || '').trim() || null });

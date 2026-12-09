@@ -1,6 +1,6 @@
 const Usuarios = require('../models/usuarios');
 const Provincias = require('../models/provincias');
-const { gerarHash, conferir } = require('./senhas');
+const { gerarHash, conferirConta } = require('./senhas');
 const { normalizar } = require('./telefone');
 const { ErroDeValidacao, exigir, limitar, exigirDataPassada } = require('./erros');
 
@@ -34,8 +34,8 @@ async function registar(dados) {
 
 async function autenticar(telefone, senha) {
   const numero = normalizar(telefone);
-  const conta = numero && (await Usuarios.procurarParaLogin(numero));
-  if (!conta || !(await conferir(String(senha || ''), conta.senha))) return null;
+  const conta = numero ? await Usuarios.procurarParaLogin(numero) : null;
+  if (!(await conferirConta(String(senha || ''), conta?.senha))) return null;
   return Usuarios.procurarPorId(conta.id);
 }
 

@@ -29,6 +29,6 @@
   </nav>
   <div class="lateral-fundo">
     <%- include('profile') %>
-    <form action="/auth/sair" method="post"><button class="botao botao--sair">Terminar sessão</button></form>
+    <form action="/auth/sair" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken() %>"><button class="botao botao--sair">Terminar sessão</button></form>
   </div>
 </aside>

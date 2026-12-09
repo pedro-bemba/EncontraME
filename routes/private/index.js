@@ -5,9 +5,10 @@ const perfil = require('../../controllers/private/perfil');
 const registos = require('../../controllers/private/registos');
 const exigirAdmin = require('../../middlewares/exigirAdmin');
 const carregarPainel = require('../../middlewares/carregarPainel');
+const limitar = require('../../middlewares/limitar');
 
 router.get('/entrar', auth.formulario);
-router.post('/entrar', auth.entrar);
+router.post('/entrar', limitar({ nome: 'entrar-policia', maximo: 30, minutos: 15 }), auth.entrar);
 
 router.use(exigirAdmin, carregarPainel);
 router.get('/', casos.painel);
