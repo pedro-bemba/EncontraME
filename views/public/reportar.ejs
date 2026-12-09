@@ -11,7 +11,7 @@
     <label>Nome <input name="nome" value="<%= dados.nome %>" required maxlength="100"></label>
     <label>Sobrenome <input name="sobrenome" value="<%= dados.sobrenome %>" required maxlength="100"></label>
     <label>BI (opcional, não é publicado) <input name="bi" value="<%= dados.bi %>" maxlength="14"></label>
-    <label>Data de nascimento <input type="date" name="aniversario" value="<%= dados.aniversario %>" required></label>
+    <label>Data de nascimento <input type="date" name="aniversario" value="<%= dados.aniversario %>" required min="1900-01-01" max="<%= new Date().toISOString().slice(0, 10) %>"></label>
     <label>Província
       <select name="provincia" data-local="provincia" required>
         <option value="">Escolha</option>

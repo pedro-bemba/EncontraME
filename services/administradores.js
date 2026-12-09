@@ -1,5 +1,6 @@
 const Administradores = require('../models/administradores');
 const { gerarHash, conferir } = require('./senhas');
+const { normalizar } = require('./telefone');
 const { ErroDeValidacao, exigir } = require('./erros');
 
 async function registar(dados) {
@@ -7,7 +8,9 @@ async function registar(dados) {
   if (String(dados.senha).length < 12) {
     throw new ErroDeValidacao('A palavra-passe de administrador deve ter pelo menos 12 caracteres.');
   }
-  return Administradores.criar({ ...dados, senha: await gerarHash(String(dados.senha)) });
+  const telefone = normalizar(dados.telefone);
+  if (!telefone) throw new ErroDeValidacao('Telefone inválido.');
+  return Administradores.criar({ ...dados, telefone, senha: await gerarHash(String(dados.senha)) });
 }
 
 async function autenticar(email, senha) {

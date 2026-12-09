@@ -16,7 +16,7 @@ A plataforma aproxima familiares, cidadãos e polícia num só lugar onde se con
 **Área pública**
 - Página inicial com carrossel automático das pessoas desaparecidas, pesquisa por nome e filtro por província e município.
 - Página de detalhe de cada pessoa, com o contacto de quem reportou (publicado só com o seu consentimento).
-- Registo e entrada de cidadãos.
+- Registo e entrada de cidadãos com o telefone, escrito em qualquer formato (`923 456 789`, `+244923456789`…).
 - Formulário para reportar um desaparecimento, com foto (JPG ou PNG, até 2 MB) e local (província, município e bairro, em cascata). A pessoa e o seu caso são gravados na mesma transação.
 
 **Área da polícia**
@@ -84,6 +84,12 @@ sudo mariadb encontra_me < schema/sessoes.sql    # sessões de login
 ```
 
 Sem a tabela `sessoes` o servidor recusa arrancar e indica o comando a executar.
+
+Os telefones são guardados num só formato (`+244 923 456 789`), para o login funcionar seja qual for a forma como o número é escrito. Numa base com contas criadas antes desta regra, converta-os uma vez:
+
+```bash
+node scripts/normalizar_telefones.js
+```
 
 Dê ao utilizador do `.env` acesso à base, por exemplo:
 
@@ -158,7 +164,7 @@ encontra_me/
 │   ├── css/ js/ images/ # ficheiros estáticos públicos (ícones em images/favicon, logótipo em images/logo)
 │   └── uploads/fotos/   # fotos enviadas (fora do Git)
 ├── schema/              # SQL da base de dados e migrações
-├── scripts/             # utilitários de desenvolvimento (gerar os ícones)
+├── scripts/             # utilitários (gerar os ícones, normalizar telefones)
 └── seeds/               # dados iniciais e de demonstração
 ```
 
@@ -203,7 +209,12 @@ O pedido segue o caminho **rota → controller → service → model**. Só `ass
 - Palavras-passe guardadas com `scrypt` e sal aleatório; comparação em tempo constante.
 - Nova sessão em cada login (contra a fixação de sessão); cookie `httpOnly`, `sameSite=lax`, `secure` em produção e duração de 2 horas.
 - Sessões guardadas na base de dados: um reinício do servidor (ou do `nodemon`) não termina as sessões abertas, e as expiradas são apagadas automaticamente.
-- O local é validado no servidor: o município tem de pertencer à província e o bairro ao município.
+- Os dados são validados no servidor e não só no browser:
+  - o município tem de pertencer à província, e o bairro ao município;
+  - as datas de nascimento têm de ser passadas;
+  - os textos têm comprimento máximo;
+  - telefone e email têm de ter um formato válido.
+  Quando há um erro, o formulário mantém o que foi escrito, exceto a palavra-passe.
 - Fotos validadas pelo conteúdo do ficheiro (assinatura JPG/PNG), não pela extensão, e gravadas com um nome aleatório.
 - Bloqueio automático do login após 5 falhas por IP ou 10 por conta em 15 minutos.
 - Deteção de sinais de conta comprometida: palavra-passe atual errada repetidas vezes no perfil, ou muitas alterações de casos em pouco tempo.

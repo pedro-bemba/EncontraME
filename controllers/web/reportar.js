@@ -35,9 +35,6 @@ exports.guardar = async (req, res) => {
     if (!['familia', 'encarregado', 'outro'].includes(req.body.relacao)) {
       throw new ErroDeValidacao('Escolha a sua relação com a pessoa.');
     }
-    if (!(new Date(req.body.aniversario) <= new Date())) {
-      throw new ErroDeValidacao('Data de nascimento inválida.');
-    }
 
     if (req.body.consentimento !== 'sim') {
       throw new ErroDeValidacao('É necessário autorizar a publicação do seu contacto.');
