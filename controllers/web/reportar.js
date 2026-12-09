@@ -5,6 +5,8 @@ const pessoas = require('../../services/pessoas');
 const localizacoes = require('../../services/localizacoes');
 const { ErroDeValidacao } = require('../../services/erros');
 const fotos = require('../../services/fotos');
+const notificacoes = require('../../services/notificacoes');
+const { enderecoDoSite } = require('../../services/site');
 
 const pasta = path.join(__dirname, '..', '..', 'assets', 'uploads', 'fotos');
 
@@ -45,6 +47,7 @@ exports.guardar = async (req, res) => {
       { nome, sobrenome, bi, aniversario, descricao, relacao, provincia, municipio, bairro, foto },
       req.session.conta.id
     );
+    notificacoes.casoNovo(id, enderecoDoSite(req));
     res.redirect(`/pessoas/${id}`);
   } catch (erro) {
     if (destino) await fs.rm(destino, { force: true });

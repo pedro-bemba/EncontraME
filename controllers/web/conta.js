@@ -3,15 +3,9 @@ const Usuarios = require('../../models/usuarios');
 const usuarios = require('../../services/usuarios');
 const casos = require('../../services/casos');
 const seguranca = require('../../services/seguranca');
-
-// como o cidadão vê o estado do caso (sem a linguagem interna da polícia)
-const SITUACAO = {
-  'em andamento': (c) => (c.com_agente ? ['Em investigação', 'A polícia está a acompanhar o caso.'] : ['Registado', 'O caso é público e aguarda um agente.']),
-  resolvido: () => ['Pessoa encontrada', 'O caso está encerrado e deixou de ser público.'],
-  cancelado: () => ['Cancelado', 'O caso foi cancelado e deixou de ser público.'],
-  'falsamente reportado': () => ['Encerrado pela polícia', 'A polícia encerrou o caso. Contacte a esquadra se tiver dúvidas.'],
-  arquivado: () => ['Arquivado', 'Sem novas pistas por agora. A polícia pode reabri-lo.'],
-};
+const situacao = require('../../services/situacao');
+const { enderecoDoSite } = require('../../services/site');
+const notificacoes = require('../../services/notificacoes');
 
 async function mostrar(req, res, { erro = null, status = 200, secao = null } = {}) {
   const id = req.session.conta.id;
@@ -21,7 +15,7 @@ async function mostrar(req, res, { erro = null, status = 200, secao = null } = {
   res.status(status).render('public/conta', {
     titulo: 'Os meus casos · Encontra-me',
     casos: lista.map((c) => {
-      const [rotulo, explicacao] = SITUACAO[c.estado](c);
+      const [rotulo, explicacao] = situacao(c.estado, c.com_agente);
       return { ...c, rotulo, explicacao };
     }),
     dadosDaConta, aviso, erro, secao,
@@ -39,6 +33,7 @@ exports.encontrada = async (req, res, next) => {
     tipo: 'caso_encerrado_familia', usuario: req.session.conta.id, alvo: `caso #${caso.id}`,
     detalhe: 'Quem reportou indicou que a pessoa foi encontrada.',
   });
+  notificacoes.encontradaPelaFamilia(caso.id, enderecoDoSite(req));
   req.session.aviso = 'Obrigado por nos avisar. O caso foi encerrado e já não aparece no site.';
   res.redirect('/conta');
 };

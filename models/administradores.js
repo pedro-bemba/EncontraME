@@ -61,6 +61,13 @@ module.exports = {
     );
     return linhas;
   },
+  // a quem avisar de um caso novo: os agentes ativos da província; sem nenhum, os gestores
+  async aAvisarDeCasoNovo(provincia) {
+    const [locais] = await db.query('select nome, email from administradores where ativo and provincia = ?', [provincia]);
+    if (locais.length) return locais;
+    const [gestores] = await db.query("select nome, email from administradores where ativo and papel = 'gestor'");
+    return gestores;
+  },
   async gestoresAtivos() {
     const [[{ total }]] = await db.query("select count(*) as total from administradores where papel = 'gestor' and ativo");
     return Number(total);

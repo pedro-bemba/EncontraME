@@ -34,6 +34,17 @@ A plataforma aproxima familiares, cidadãos e polícia num só lugar onde se con
   Há dois papéis: **agente** (trata os casos) e **gestor** (trata os casos e gere os agentes). Fica sempre pelo menos um gestor ativo.
 - Registos de auditoria e de segurança, com paginação (5 por página).
 
+### Avisos por email
+
+| Quando | Quem recebe | O que diz |
+| --- | --- | --- |
+| Um caso é registado | O cidadão (se tiver email) | Confirmação, com a ligação para "Os meus casos" |
+| Um caso é registado | Os agentes ativos da província (sem nenhum, os gestores) | Nome e local da pessoa, com a ligação para o caso |
+| A polícia muda o estado | O cidadão (se tiver email) | A nova situação em linguagem simples |
+| A família indica que a pessoa foi encontrada | O agente que acompanhava o caso | Que o caso foi encerrado e pode ser reaberto |
+
+Os emails nunca levam o BI, as observações internas da polícia nem o contacto de quem reportou. Saem em segundo plano: uma falha no envio fica registada na consola e não afeta a página. Mudar só a observação de um caso não envia email.
+
 ## Tecnologias
 
 | Camada | Escolha |
@@ -70,7 +81,7 @@ cp .env.example .env
 | `DB_USER`, `DB_PASSWORD` | Utilizador da base de dados com acesso à `encontra_me`. |
 | `SESSION_SECRET` | **Obrigatório.** A aplicação não arranca sem ele. Use um valor longo e aleatório. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Credenciais do primeiro administrador, usadas por `seeds/user_admin.js`. |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Servidor de email para a recuperação da palavra-passe. Sem `SMTP_HOST`, em desenvolvimento os emails aparecem na consola; em produção não são enviados e fica um aviso. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Servidor de email para a recuperação da palavra-passe e os avisos. Sem `SMTP_HOST`, em desenvolvimento os emails aparecem na consola; em produção não são enviados e fica um aviso. |
 | `SITE_URL` | Endereço público do site (ex.: `https://encontra-me.ao`), usado nas pré-visualizações quando um caso é partilhado no WhatsApp ou no Facebook. |
 | `TRUST_PROXY` | Só atrás de um proxy (Nginx, Cloudflare…): número de proxies à frente da aplicação, normalmente `1`. Sem isto, todos os visitantes parecem ter o IP do proxy, e os bloqueios por IP apanhariam toda a gente. |
 
@@ -283,7 +294,7 @@ npm test          # mostra só as falhas
 npm test -- --tudo  # mostra todas as verificações
 ```
 
-As verificações de ponta a ponta estão organizadas em sete baterias:
+As verificações de ponta a ponta estão organizadas em oito baterias:
 
 | Bateria | O que verifica |
 | --- | --- |
@@ -294,6 +305,7 @@ As verificações de ponta a ponta estão organizadas em sete baterias:
 | Contas dos cidadãos | Os meus casos, fechar um caso, email, palavra-passe e recuperação por email |
 | Gestão de agentes | Criar, palavra-passe temporária, redefinir, desativar e reativar |
 | Fotos | Remoção do GPS e de outros metadados, tamanho, WebP, imagens-bomba e quem vê a foto de um caso fechado |
+| Notificações | Emails de caso novo, mudança de estado e pessoa encontrada, e o que não podem conter |
 
 Os testes usam a base de dados do `.env`. Criam um agente, um cidadão e casos temporários e apagam-nos sempre no fim, incluindo as tentativas falhadas que bloqueariam o IP local. Cada bateria arranca o seu próprio servidor numa porta livre. Em produção (`NODE_ENV=production`) os testes recusam-se a correr.
 

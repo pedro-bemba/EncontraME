@@ -1,6 +1,7 @@
 const pessoas = require('../../services/pessoas');
 const localizacoes = require('../../services/localizacoes');
 const casos = require('../../services/casos');
+const { enderecoDoSite } = require('../../services/site');
 
 exports.inicio = async (req, res) => {
   const filtros = {
@@ -25,8 +26,6 @@ exports.inicio = async (req, res) => {
   });
 };
 
-// endereço público do site: SITE_URL em produção; senão o do próprio pedido
-const enderecoDoSite = (req) => (process.env.SITE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
 
 exports.detalhe = async (req, res, next) => {
   const pessoa = await pessoas.detalhe(req.params.id);

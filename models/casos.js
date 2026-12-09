@@ -57,6 +57,30 @@ module.exports = {
     return Number(total);
   },
 
+  // o que as notificações precisam de saber sobre um caso (sem contactos públicos nem BI)
+  async paraNotificar(id) {
+    const [[linha]] = await db.query(
+      `select c.id, c.estado, c.admin is not null as com_agente,
+              p.id as pessoa, p.nome, p.sobrenome, p.provincia,
+              pr.nome as provincia_nome, m.nome as municipio_nome,
+              u.nome_completo as cidadao_nome, u.email as cidadao_email,
+              a.nome as agente_nome, a.email as agente_email, a.ativo as agente_ativo
+       from casos c
+       join pessoas p on p.id = c.pessoa
+       join provincias pr on pr.id = p.provincia
+       left join municipios m on m.id = p.municipio
+       join usuarios u on u.id = p.usuario
+       left join administradores a on a.id = c.admin
+       where c.id = ?`,
+      [id]
+    );
+    return linha || null;
+  },
+  async daPessoa(pessoaId) {
+    const [[linha]] = await db.query('select id from casos where pessoa = ? order by id desc limit 1', [pessoaId]);
+    return linha?.id || null;
+  },
+
   async abertoDoUsuario(pessoaId, usuarioId) {
     const [[linha]] = await db.query(
       `select c.id from casos c join pessoas p on p.id = c.pessoa
