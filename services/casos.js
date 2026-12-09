@@ -1,6 +1,6 @@
 const Casos = require('../models/casos');
 const { ErroDeValidacao, limitar } = require('./erros');
-const { paginar } = require('./paginacao');
+const { POR_PAGINA, paginar } = require('./paginacao');
 
 const estados = ['em andamento', 'resolvido', 'cancelado', 'falsamente reportado', 'arquivado'];
 const rotulos = {
@@ -13,7 +13,7 @@ function validar(estado) {
 }
 
 // casos de um estado, paginados; devolve { itens, paginacao }
-async function listar(estado = 'em andamento', filtrosBrutos = {}, { pagina, porPagina = 20 } = {}) {
+async function listar(estado = 'em andamento', filtrosBrutos = {}, { pagina, porPagina = POR_PAGINA } = {}) {
   validar(estado);
   const filtros = {
     q: String(filtrosBrutos.q || '').trim().slice(0, 100),

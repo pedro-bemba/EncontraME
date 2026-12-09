@@ -3,10 +3,10 @@ const Pessoas = require('../models/pessoas');
 const Casos = require('../models/casos');
 const localizacoes = require('./localizacoes');
 const { exigir, limitar, exigirDataPassada } = require('./erros');
-const { paginar } = require('./paginacao');
+const { POR_PAGINA, paginar } = require('./paginacao');
 
 // pesquisa pública paginada; devolve { itens, paginacao }
-async function pesquisar({ q, provincia, municipio } = {}, { pagina, porPagina = 12, caminho = '/', ancora = '' } = {}) {
+async function pesquisar({ q, provincia, municipio } = {}, { pagina, porPagina = POR_PAGINA, caminho = '/', ancora = '' } = {}) {
   const filtros = {
     q: String(q || '').trim().slice(0, 100),
     provincia: String(provincia || ''),

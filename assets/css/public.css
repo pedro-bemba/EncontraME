@@ -98,11 +98,13 @@ main > section + section{margin-top:4.5rem}
 .carrossel--js .carrossel-controlos{display:flex}
 .carrossel--estatico .carrossel-controlos{display:none}
 
-/* carrossel de pessoas: 4 cartões por página, 2 em ecrãs estreitos, 1 no telemóvel */
-.carrossel--pessoas{--por-pagina:4;--espaco:1.25rem}
+/* carrossel de pessoas: as 5 pessoas da página cabem lado a lado no computador (sem controlos);
+   em ecrãs mais estreitos desliza com 3, 2 ou 1 cartão de cada vez */
+.carrossel--pessoas{--por-pagina:5;--espaco:1rem}
 .carrossel--pessoas .carrossel-pista{gap:var(--espaco);margin:0 -.5rem;padding:.5rem .5rem 1.25rem;scroll-padding-inline:.5rem}
 .carrossel--pessoas .cartao{flex:0 0 calc((100% - (var(--por-pagina) - 1) * var(--espaco)) / var(--por-pagina));scroll-snap-align:start}
 .carrossel--pessoas .carrossel-controlos{margin-top:.25rem}
+@media (max-width:1024px){.carrossel--pessoas{--por-pagina:3}}
 @media (max-width:760px){.carrossel--pessoas{--por-pagina:2}}
 @media (max-width:480px){
   .carrossel--pessoas{--por-pagina:1}
@@ -146,6 +148,11 @@ input[type="file"]{padding:.55rem;background:var(--fundo)}
 .cartao h3{margin:0 0 .25rem;font-size:1.15rem}
 .cartao p{margin:0}
 .cartao-meta{color:var(--texto);font-weight:500}
+/* lista de desaparecidos: 5 por linha no computador, cartões mais compactos */
+#casos .grelha{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1rem}
+#casos .cartao h3{font-size:1.05rem}
+#casos .cartao-corpo{padding:.9rem .95rem 1rem}
+#casos .cartao .botao{padding:.6rem .7rem;font-size:.88rem}
 .cartao-data{color:var(--suave);font-size:.85rem;margin-bottom:1rem!important}
 .cartao .botao{margin-top:auto;width:100%;padding:.65rem .8rem;font-size:.93rem}
 .etiqueta{display:inline-block;background:var(--rosa);color:var(--vermelho);border-radius:99px;padding:.2rem .75rem;font-size:.78rem;font-weight:700;letter-spacing:.02em}

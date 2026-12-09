@@ -1,6 +1,6 @@
 const Registos = require('../../models/registos');
 const seguranca = require('../../services/seguranca');
-const { paginar } = require('../../services/paginacao');
+const { POR_PAGINA, paginar } = require('../../services/paginacao');
 
 const GRAVIDADES = ['critico', 'aviso', 'info'];
 
@@ -11,10 +11,10 @@ exports.listar = async (req, res) => {
 
   const total = await Registos.contar({ gravidade, tipo });
   const paginacao = paginar({
-    total, pagina: req.query.pagina, porPagina: 50, caminho: '/admin/registos', query: { gravidade, tipo }, ancora: '#registos',
+    total, pagina: req.query.pagina, porPagina: POR_PAGINA, caminho: '/admin/registos', query: { gravidade, tipo }, ancora: '#registos',
   });
   const [registos, bloqueados] = await Promise.all([
-    Registos.listar({ gravidade, tipo, limite: 50, inicio: paginacao.inicio }),
+    Registos.listar({ gravidade, tipo, limite: POR_PAGINA, inicio: paginacao.inicio }),
     Registos.ipsBloqueados(limite, minutos),
   ]);
 

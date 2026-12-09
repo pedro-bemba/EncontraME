@@ -1,5 +1,8 @@
 // Paginação: lê o número da página e prepara as ligações para a vista (views/partials/paginacao.ejs).
 
+// itens por página em todas as listas (página inicial, painel, registos e API por omissão)
+const POR_PAGINA = 5;
+
 // ?pagina= inválido ou em falta conta como a primeira
 function lerPagina(valor) {
   const n = Number.parseInt(String(valor ?? ''), 10);
@@ -42,4 +45,4 @@ function paginar({ total, pagina, porPagina, caminho, query = {}, ancora = '' })
   };
 }
 
-module.exports = { lerPagina, paginar };
+module.exports = { POR_PAGINA, lerPagina, paginar };

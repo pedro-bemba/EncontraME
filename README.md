@@ -14,16 +14,16 @@ A plataforma aproxima familiares, cidadãos e polícia num só lugar onde se con
 ## Funcionalidades
 
 **Área pública**
-- Página inicial com carrossel automático das pessoas desaparecidas, pesquisa por nome, filtro por província e município, e paginação (12 por página).
+- Página inicial com carrossel automático das pessoas desaparecidas, pesquisa por nome, filtro por província e município, e paginação (5 por página).
 - Página de detalhe de cada pessoa, com o contacto de quem reportou (publicado só com o seu consentimento).
 - Registo e entrada de cidadãos com o telefone, escrito em qualquer formato (`923 456 789`, `+244923456789`…).
 - Formulário para reportar um desaparecimento, com foto (JPG ou PNG, até 2 MB) e local (província, município e bairro, em cascata). A pessoa e o seu caso são gravados na mesma transação.
 
 **Área da polícia**
-- Painel de casos por estado: `em andamento`, `resolvido`, `cancelado`, `falsamente reportado` e `arquivado`, com filtro por nome, província e município, e paginação (20 por página). Depois de guardar um caso, o agente volta à mesma página e aos mesmos filtros.
+- Painel de casos por estado: `em andamento`, `resolvido`, `cancelado`, `falsamente reportado` e `arquivado`, com filtro por nome, província e município, e paginação (5 por página). Depois de guardar um caso, o agente volta à mesma página e aos mesmos filtros.
 - Mudança de estado com observação, que fica associada ao agente responsável.
 - Perfil do agente com alteração da palavra-passe.
-- Registos de auditoria e de segurança, com paginação (50 por página).
+- Registos de auditoria e de segurança, com paginação (5 por página).
 
 ## Tecnologias
 
@@ -199,7 +199,7 @@ O pedido segue o caminho **rota → controller → service → model**. Só `ass
 
 | Método | Caminho | Descrição |
 | --- | --- | --- |
-| GET | `/api/pessoas?q=&provincia=&municipio=&pagina=&porPagina=` | Pesquisa pública de pessoas (até 50 por página; total nos cabeçalhos `X-Total-Count`, `X-Total-Pages` e `X-Pagina`) |
+| GET | `/api/pessoas?q=&provincia=&municipio=&pagina=&porPagina=` | Pesquisa pública de pessoas (5 por página por omissão, até 50 com `porPagina`; total nos cabeçalhos `X-Total-Count`, `X-Total-Pages` e `X-Pagina`) |
 | GET | `/api/pessoas/:id` | Detalhe público de uma pessoa |
 | GET | `/api/provincias` | Lista das províncias |
 | GET | `/api/provincias/:id/municipios` | Municípios de uma província |
