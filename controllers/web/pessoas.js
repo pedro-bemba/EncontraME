@@ -8,8 +8,8 @@ exports.inicio = async (req, res) => {
     provincia: String(req.query.provincia || ''),
     municipio: String(req.query.municipio || ''),
   };
-  const [lista, provincias, { municipios }, totais] = await Promise.all([
-    pessoas.pesquisar(filtros),
+  const [{ itens: lista, paginacao }, provincias, { municipios }, totais] = await Promise.all([
+    pessoas.pesquisar(filtros, { pagina: req.query.pagina, caminho: '/', ancora: '#casos' }),
     localizacoes.provincias(),
     localizacoes.opcoes({ provincia: filtros.provincia }),
     casos.contar(),
@@ -18,6 +18,7 @@ exports.inicio = async (req, res) => {
     titulo: 'Encontra-me',
     ...filtros,
     pessoas: lista,
+    paginacao,
     provincias,
     municipios,
     totais,

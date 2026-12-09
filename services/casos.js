@@ -1,5 +1,6 @@
 const Casos = require('../models/casos');
 const { ErroDeValidacao, limitar } = require('./erros');
+const { paginar } = require('./paginacao');
 
 const estados = ['em andamento', 'resolvido', 'cancelado', 'falsamente reportado', 'arquivado'];
 const rotulos = {
@@ -11,13 +12,18 @@ function validar(estado) {
   if (!estados.includes(estado)) throw new ErroDeValidacao('Estado inválido.');
 }
 
-async function listar(estado = 'em andamento', filtros = {}) {
+// casos de um estado, paginados; devolve { itens, paginacao }
+async function listar(estado = 'em andamento', filtrosBrutos = {}, { pagina, porPagina = 20 } = {}) {
   validar(estado);
-  return Casos.listarPorEstado(estado, {
-    q: String(filtros.q || '').trim(),
-    provincia: String(filtros.provincia || ''),
-    municipio: String(filtros.municipio || ''),
-  });
+  const filtros = {
+    q: String(filtrosBrutos.q || '').trim().slice(0, 100),
+    provincia: String(filtrosBrutos.provincia || ''),
+    municipio: String(filtrosBrutos.municipio || ''),
+  };
+  const total = await Casos.contarFiltrados(estado, filtros);
+  const paginacao = paginar({ total, pagina, porPagina, caminho: '/admin', query: { estado, ...filtros } });
+  const itens = await Casos.listarPorEstado(estado, filtros, { limite: porPagina, inicio: paginacao.inicio });
+  return { itens, paginacao };
 }
 
 // devolve sempre todos os estados, com zero nos que não têm casos

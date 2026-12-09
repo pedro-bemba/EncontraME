@@ -3,8 +3,12 @@ const seguranca = require('../../services/seguranca');
 const localizacoes = require('../../services/localizacoes');
 const { encerrar } = require('../../middlewares/exigirAdmin');
 
-const urlDoPainel = (estado) =>
-  `/admin?estado=${encodeURIComponent(casos.estados.includes(estado) ? estado : 'em andamento')}`;
+// volta à mesma página e filtros do painel; só endereços do painel são aceites
+const urlDoPainel = (voltar) => {
+  const texto = String(voltar || '');
+  if (/^\/admin(\?[^\s#]*)?$/.test(texto)) return texto;
+  return `/admin?estado=${encodeURIComponent(casos.estados.includes(texto) ? texto : 'em andamento')}`;
+};
 
 exports.painel = async (req, res) => {
   const estado = String(req.query.estado || 'em andamento');
@@ -13,14 +17,15 @@ exports.painel = async (req, res) => {
     provincia: String(req.query.provincia || ''),
     municipio: String(req.query.municipio || ''),
   };
-  const [lista, provincias, { municipios }] = await Promise.all([
-    casos.listar(estado, filtros),
+  const [{ itens: lista, paginacao }, provincias, { municipios }] = await Promise.all([
+    casos.listar(estado, filtros, { pagina: req.query.pagina }),
     localizacoes.provincias(),
     localizacoes.opcoes({ provincia: filtros.provincia }),
   ]);
 
   res.render('admin/dashboard', {
-    titulo: 'Painel da polícia', estado, casos: lista, provincias, municipios, ...filtros,
+    titulo: 'Painel da polícia', estado, casos: lista, paginacao, provincias, municipios, ...filtros,
+    voltar: req.originalUrl,
   });
 };
 

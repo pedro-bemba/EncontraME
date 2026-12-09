@@ -141,8 +141,19 @@ body.admin-entrar{justify-content:center;background:radial-gradient(circle at 20
 body.admin-entrar main{display:grid;place-items:center;max-width:none;padding:2rem 1rem}
 body.admin-entrar .formulario{width:min(100%,420px);margin:0;box-shadow:var(--sombra-forte)}
 body.admin-entrar .botao{justify-self:stretch}
-.marca-logo--grande{width:72px;height:72px;border-radius:16px}
-.admin-voltar{font-size:.9rem;text-align:center}
+
+/* login da polícia: a marca fica sobre o fundo azul, onde o emblema se funde, e o formulário por baixo */
+.entrar-policia{gap:1.5rem;align-content:center;min-height:100vh}
+.entrar-marca{display:grid;justify-items:center;gap:.15rem;text-align:center}
+.entrar-emblema{width:96px;height:96px;margin-bottom:.5rem;border-radius:24px;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 12px 32px rgba(5,15,25,.45)}
+.entrar-nome{margin:0;color:#fff;font-size:1.5rem;font-weight:800;letter-spacing:-.01em}
+.entrar-area{margin:0;color:#7dd3a8;font-size:.78rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.entrar-cartao{gap:1.1rem;padding:clamp(1.5rem,5vw,2.25rem);border-top:4px solid var(--vermelho)}
+.entrar-titulo h1{margin:0 0 .35rem;font-size:1.6rem;color:var(--azul)}
+.entrar-titulo p{margin:0;color:var(--suave);font-size:.95rem}
+.entrar-erro{margin:0;padding:.7rem .9rem;border-radius:var(--raio-pequeno);background:var(--rosa);color:var(--vermelho-escuro);border-left:4px solid var(--vermelho);font-weight:600;font-size:.92rem}
+.entrar-aviso{display:flex;align-items:flex-start;gap:.5rem;max-width:420px;margin:0;color:#b9c8d6;font-size:.85rem;line-height:1.5}
+.entrar-aviso svg{flex:none;width:16px;height:16px;margin-top:.15rem;fill:none;stroke:#7dd3a8;stroke-width:2;stroke-linejoin:round}
 
 /* ---------- Ecrãs pequenos ---------- */
 @media (max-width:1000px){

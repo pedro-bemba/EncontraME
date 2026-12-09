@@ -17,25 +17,43 @@ const publico = `
   left join bairros b on b.id = p.bairro
   where exists (select 1 from casos c where c.pessoa = p.id and c.estado = 'em andamento')`;
 
+// condições da pesquisa pública (a lista e a contagem usam as mesmas)
+function filtros({ q, provincia, municipio }) {
+  let sql = '';
+  const valores = [];
+  if (q) {
+    sql += " and concat(p.nome, ' ', p.sobrenome) like ?";
+    valores.push(`%${q}%`);
+  }
+  if (provincia) {
+    sql += ' and p.provincia = ?';
+    valores.push(provincia);
+  }
+  if (municipio) {
+    sql += ' and p.municipio = ?';
+    valores.push(municipio);
+  }
+  return { sql, valores };
+}
+
 module.exports = {
   ...base,
-  async pesquisarPublicas({ q, provincia, municipio }) {
-    let sql = publico;
-    const valores = [];
-    if (q) {
-      sql += " and concat(p.nome, ' ', p.sobrenome) like ?";
-      valores.push(`%${q}%`);
-    }
-    if (provincia) {
-      sql += ' and p.provincia = ?';
-      valores.push(provincia);
-    }
-    if (municipio) {
-      sql += ' and p.municipio = ?';
-      valores.push(municipio);
-    }
-    const [linhas] = await db.query(`${sql} order by p.criado_em desc limit 24`, valores);
+  async pesquisarPublicas(pesquisa, { limite = 12, inicio = 0 } = {}) {
+    const { sql, valores } = filtros(pesquisa);
+    const [linhas] = await db.query(
+      `${publico}${sql} order by p.criado_em desc, p.id desc limit ? offset ?`,
+      [...valores, Number(limite), Number(inicio)]
+    );
     return linhas;
+  },
+  async contarPublicas(pesquisa) {
+    const { sql, valores } = filtros(pesquisa);
+    const [[{ total }]] = await db.query(
+      `select count(*) as total from pessoas p
+       where exists (select 1 from casos c where c.pessoa = p.id and c.estado = 'em andamento')${sql}`,
+      valores
+    );
+    return Number(total);
   },
   // contacto de quem registou, apenas enquanto o caso está aberto
   async contacto(id) {

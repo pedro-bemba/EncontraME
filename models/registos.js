@@ -1,5 +1,15 @@
 const db = require('../configs/database');
 
+// condições dos filtros (a lista e a contagem usam as mesmas)
+function condicoes({ gravidade, tipo, admin }) {
+  let sql = 'where 1 = 1';
+  const valores = [];
+  if (gravidade) { sql += ' and r.gravidade = ?'; valores.push(gravidade); }
+  if (tipo) { sql += ' and r.tipo = ?'; valores.push(tipo); }
+  if (admin) { sql += ' and r.admin = ?'; valores.push(admin); }
+  return { sql, valores };
+}
+
 module.exports = {
   async criar({ tipo, gravidade = 'info', admin = null, usuario = null, alvo = null, ip = null, detalhe = null }) {
     await db.query('insert into registos set ?', [{
@@ -20,22 +30,27 @@ module.exports = {
     return Number(total);
   },
 
-  async listar({ gravidade = '', tipo = '', admin = null, limite = 200 } = {}) {
-    let sql = `
-      select r.id, r.tipo, r.gravidade, r.alvo, r.ip, r.detalhe,
-             date_format(r.criado_em, '%d/%m/%Y %H:%i:%s') as quando,
-             concat(a.nome, ' ', a.sobrenome) as agente, a.nip as agente_nip,
-             u.nome_completo as usuario_nome
-      from registos r
-      left join administradores a on a.id = r.admin
-      left join usuarios u on u.id = r.usuario
-      where 1 = 1`;
-    const valores = [];
-    if (gravidade) { sql += ' and r.gravidade = ?'; valores.push(gravidade); }
-    if (tipo) { sql += ' and r.tipo = ?'; valores.push(tipo); }
-    if (admin) { sql += ' and r.admin = ?'; valores.push(admin); }
-    const [linhas] = await db.query(`${sql} order by r.id desc limit ?`, [...valores, Number(limite)]);
+  async listar({ gravidade = '', tipo = '', admin = null, limite = 50, inicio = 0 } = {}) {
+    const { sql, valores } = condicoes({ gravidade, tipo, admin });
+    const [linhas] = await db.query(
+      `select r.id, r.tipo, r.gravidade, r.alvo, r.ip, r.detalhe,
+              date_format(r.criado_em, '%d/%m/%Y %H:%i:%s') as quando,
+              concat(a.nome, ' ', a.sobrenome) as agente, a.nip as agente_nip,
+              u.nome_completo as usuario_nome
+       from registos r
+       left join administradores a on a.id = r.admin
+       left join usuarios u on u.id = r.usuario
+       ${sql}
+       order by r.id desc limit ? offset ?`,
+      [...valores, Number(limite), Number(inicio)]
+    );
     return linhas;
+  },
+
+  async contar({ gravidade = '', tipo = '', admin = null } = {}) {
+    const { sql, valores } = condicoes({ gravidade, tipo, admin });
+    const [[{ total }]] = await db.query(`select count(*) as total from registos r ${sql}`, valores);
+    return Number(total);
   },
 
   async resumo24h() {

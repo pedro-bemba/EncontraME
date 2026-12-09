@@ -3,13 +3,20 @@ const Pessoas = require('../models/pessoas');
 const Casos = require('../models/casos');
 const localizacoes = require('./localizacoes');
 const { exigir, limitar, exigirDataPassada } = require('./erros');
+const { paginar } = require('./paginacao');
 
-const pesquisar = ({ q, provincia, municipio }) =>
-  Pessoas.pesquisarPublicas({
-    q: String(q || '').trim(),
+// pesquisa pública paginada; devolve { itens, paginacao }
+async function pesquisar({ q, provincia, municipio } = {}, { pagina, porPagina = 12, caminho = '/', ancora = '' } = {}) {
+  const filtros = {
+    q: String(q || '').trim().slice(0, 100),
     provincia: String(provincia || ''),
     municipio: String(municipio || ''),
-  });
+  };
+  const total = await Pessoas.contarPublicas(filtros);
+  const paginacao = paginar({ total, pagina, porPagina, caminho, query: filtros, ancora });
+  const itens = await Pessoas.pesquisarPublicas(filtros, { limite: porPagina, inicio: paginacao.inicio });
+  return { itens, paginacao };
+}
 
 // a pessoa e o caso são gravados juntos, ou nenhum é gravado
 async function reportar(dados, usuarioId) {

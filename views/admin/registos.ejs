@@ -38,7 +38,7 @@
       </section>
     </div>
 
-    <section class="painel-bloco">
+    <section class="painel-bloco" id="registos">
       <div class="registos-topo">
         <h2>Registos</h2>
         <form class="admin-filtros" action="/admin/registos" method="get">
@@ -53,8 +53,9 @@
           <button class="botao">Filtrar</button>
         </form>
       </div>
-      <p class="nota">A mostrar os <%= registos.length %> registos mais recentes (máximo 200).</p>
+      <p class="nota"><%= paginacao.total %> registo<%= paginacao.total === 1 ? '' : 's' %><%= gravidade || tipo ? ' com estes filtros' : '' %>, do mais recente para o mais antigo.</p>
       <%- include('includes/auditLogs') %>
+      <%- include('../partials/paginacao', { paginacao, rotulo: 'registos' }) %>
     </section>
   </main>
 </div>
