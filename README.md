@@ -20,7 +20,7 @@ A plataforma aproxima familiares, cidadãos e polícia num só lugar onde se con
 - **Os meus casos** (`/conta`): o cidadão acompanha o estado do que reportou. Quando a pessoa aparece, indica que foi encontrada: o caso fecha e deixa de ser público, e a polícia pode reabri-lo.
 - **A minha conta:** alterar o email e a palavra-passe. Ao mudar a palavra-passe, as outras sessões terminam.
 - **Recuperação da palavra-passe por email:** a ligação é de uso único e vale 30 minutos. É preciso ter um email associado à conta.
-- Formulário para reportar um desaparecimento, com foto (JPG ou PNG, até 2 MB) e local (província, município e bairro, em cascata). A pessoa e o seu caso são gravados na mesma transação.
+- Formulário para reportar um desaparecimento, com foto (JPG, PNG ou WebP, até 2 MB) e local (província, município e bairro, em cascata). A pessoa e o seu caso são gravados na mesma transação.
 
 **Área da polícia** (só em computador)
 - Painel de casos por estado: `em andamento`, `resolvido`, `cancelado`, `falsamente reportado` e `arquivado`, com filtro por nome, província e município, e paginação (5 por página). Depois de guardar um caso, o agente volta à mesma página e aos mesmos filtros.
@@ -34,6 +34,17 @@ A plataforma aproxima familiares, cidadãos e polícia num só lugar onde se con
   Há dois papéis: **agente** (trata os casos) e **gestor** (trata os casos e gere os agentes). Fica sempre pelo menos um gestor ativo.
 - Registos de auditoria e de segurança, com paginação (5 por página).
 
+### Avisos por email
+
+| Quando | Quem recebe | O que diz |
+| --- | --- | --- |
+| Um caso é registado | O cidadão (se tiver email) | Confirmação, com a ligação para "Os meus casos" |
+| Um caso é registado | Os agentes ativos da província (sem nenhum, os gestores) | Nome e local da pessoa, com a ligação para o caso |
+| A polícia muda o estado | O cidadão (se tiver email) | A nova situação em linguagem simples |
+| A família indica que a pessoa foi encontrada | O agente que acompanhava o caso | Que o caso foi encerrado e pode ser reaberto |
+
+Os emails nunca levam o BI, as observações internas da polícia nem o contacto de quem reportou. Saem em segundo plano: uma falha no envio fica registada na consola e não afeta a página. Mudar só a observação de um caso não envia email.
+
 ## Tecnologias
 
 | Camada | Escolha |
@@ -42,7 +53,7 @@ A plataforma aproxima familiares, cidadãos e polícia num só lugar onde se con
 | Vistas | EJS |
 | Base de dados | MariaDB / MySQL (`mysql2`) |
 | Sessões | `express-session`, guardadas na base de dados (tabela `sessoes`) |
-| Uploads | `multer` (em memória, gravados depois de validados) |
+| Uploads | `multer` (em memória) e `sharp` (fotos regravadas sem metadados, em WebP) |
 | Palavras-passe | `scrypt` do módulo `crypto` do Node |
 
 ## Requisitos
@@ -70,7 +81,7 @@ cp .env.example .env
 | `DB_USER`, `DB_PASSWORD` | Utilizador da base de dados com acesso à `encontra_me`. |
 | `SESSION_SECRET` | **Obrigatório.** A aplicação não arranca sem ele. Use um valor longo e aleatório. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Credenciais do primeiro administrador, usadas por `seeds/user_admin.js`. |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Servidor de email para a recuperação da palavra-passe. Sem `SMTP_HOST`, em desenvolvimento os emails aparecem na consola; em produção não são enviados e fica um aviso. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Servidor de email para a recuperação da palavra-passe e os avisos. Sem `SMTP_HOST`, em desenvolvimento os emails aparecem na consola; em produção não são enviados e fica um aviso. |
 | `SITE_URL` | Endereço público do site (ex.: `https://encontra-me.ao`), usado nas pré-visualizações quando um caso é partilhado no WhatsApp ou no Facebook. |
 | `TRUST_PROXY` | Só atrás de um proxy (Nginx, Cloudflare…): número de proxies à frente da aplicação, normalmente `1`. Sem isto, todos os visitantes parecem ter o IP do proxy, e os bloqueios por IP apanhariam toda a gente. |
 
@@ -149,6 +160,8 @@ Se já tinha pessoas de demonstração criadas antes dos municípios, `node seed
 
 As contas de demonstração têm palavras-passe aleatórias que não são mostradas: servem só para preencher o site.
 
+Para pôr o site em produção (HTTPS, serviço, cópias de segurança), siga o guia [`docs/PRODUCAO.md`](docs/PRODUCAO.md).
+
 ## Executar
 
 ```bash
@@ -178,9 +191,11 @@ encontra_me/
 │   ├── css/ js/ images/ # ficheiros estáticos públicos (ícones em images/favicon, logótipo em images/logo)
 │   └── uploads/fotos/   # fotos enviadas (fora do Git)
 ├── schema/              # SQL da base de dados e migrações
-├── scripts/             # utilitários (gerar os ícones, normalizar telefones)
+├── scripts/             # utilitários (ícones, telefones, metadados das fotos, emergência do gestor)
 ├── seeds/               # dados iniciais e de demonstração
-└── tests/               # testes de ponta a ponta (npm test)
+├── tests/               # testes de ponta a ponta (npm test)
+├── deploy/              # Nginx, systemd, utilizador da base e cópias de segurança
+└── docs/                # guia de produção (PRODUCAO.md)
 ```
 
 O pedido segue o caminho **rota → controller → service → model**. Só `assets/css`, `assets/js` e `assets/images` são servidas como estáticas; as fotos enviadas são servidas em `/fotos`.
@@ -242,7 +257,9 @@ O pedido segue o caminho **rota → controller → service → model**. Só `ass
 | XSS (scripts injetados) | O EJS escapa todo o texto. A Content-Security-Policy só deixa correr scripts e estilos do próprio site. |
 | Clickjacking | `frame-ancestors 'none'` e `X-Frame-Options: DENY`. |
 | Injeção de SQL | Todas as consultas usam parâmetros, e os nomes de colunas vêm de listas fixas. |
-| Ficheiros maliciosos | As fotos são validadas pelo conteúdo (assinatura JPG/PNG) e gravadas com um nome aleatório. São servidas com `nosniff`. Limite de 2 MB e de campos no formulário. |
+| Ficheiros maliciosos | As fotos são validadas pelo conteúdo (assinatura JPG/PNG/WebP) e depois regravadas com o `sharp`, com um nome aleatório. Imagens com mais de 40 milhões de píxeis (imagens-bomba) são recusadas. São servidas com `nosniff`. Limite de 2 MB e de campos no formulário. |
+| Localização escondida nas fotos | Os telemóveis gravam no EXIF onde a foto foi tirada (muitas vezes a casa da família). Ao regravar, a foto perde todos os metadados (GPS, modelo do telemóvel, data). Também é endireitada, reduzida a 1200 px e convertida para WebP. Para limpar fotos antigas: `node scripts/limpar_metadados_fotos.js`. |
+| Fotos de casos encerrados | Enquanto o caso está aberto, a foto é pública. Depois de fechado, só a polícia e quem reportou a podem ver. |
 | Travessia de pastas | Só `css`, `js`, `images` e as fotos são públicas. Os caminhos com `..` são recusados. |
 | Redirecionamento para outro site | Depois do login, o destino só pode ser uma página deste site. |
 | Inundação de pedidos e spam | Limites por IP: 1200 pedidos/min no total, 120/min na API e 20 contas novas por hora. Cada conta pode fazer no máximo 20 tentativas de reporte por hora. Os pedidos grandes são recusados (50 KB nos formulários). |
@@ -281,7 +298,7 @@ npm test          # mostra só as falhas
 npm test -- --tudo  # mostra todas as verificações
 ```
 
-As verificações de ponta a ponta estão organizadas em seis baterias:
+As verificações de ponta a ponta estão organizadas em oito baterias:
 
 | Bateria | O que verifica |
 | --- | --- |
@@ -291,6 +308,8 @@ As verificações de ponta a ponta estão organizadas em seis baterias:
 | Paginação | As listas do painel e a API |
 | Contas dos cidadãos | Os meus casos, fechar um caso, email, palavra-passe e recuperação por email |
 | Gestão de agentes | Criar, palavra-passe temporária, redefinir, desativar e reativar |
+| Fotos | Remoção do GPS e de outros metadados, tamanho, WebP, imagens-bomba e quem vê a foto de um caso fechado |
+| Notificações | Emails de caso novo, mudança de estado e pessoa encontrada, e o que não podem conter |
 
 Os testes usam a base de dados do `.env`. Criam um agente, um cidadão e casos temporários e apagam-nos sempre no fim, incluindo as tentativas falhadas que bloqueariam o IP local. Cada bateria arranca o seu próprio servidor numa porta livre. Em produção (`NODE_ENV=production`) os testes recusam-se a correr.
 
@@ -301,6 +320,9 @@ Os testes usam a base de dados do `.env`. Criam um agente, um cidadão e casos t
 | `npm start` | Arranca o servidor |
 | `npm run dev` | Arranca com `nodemon` |
 | `npm test` | Corre os testes de ponta a ponta |
+| `node scripts/redefinir_gestor.js email` | Emergência: palavra-passe temporária para um gestor que perdeu a sua |
+| `node scripts/limpar_metadados_fotos.js` | Remove o GPS e outros metadados das fotos já guardadas |
+| `node scripts/normalizar_telefones.js` | Converte os telefones antigos para o formato `+244 923 456 789` |
 | `npm run seed:localizacoes` | Carrega províncias, municípios e bairros |
 | `npm run seed:demo` | Gera pessoas e casos de demonstração |
 

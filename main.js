@@ -1,3 +1,5 @@
+require('dotenv').config({ quiet: true });
+require('./configs/producao')();
 const app = require('./app');
 const db = require('./configs/database');
 

@@ -28,15 +28,27 @@ app.use(limitar({ nome: 'geral', maximo: 1200, minutos: 1 }));
 
 // os motores de pesquisa não indexam a área da polícia, as entradas nem o reporte
 app.get('/robots.txt', (req, res) => res.type('text/plain').send(
-  'User-agent: *\nDisallow: /admin\nDisallow: /auth\nDisallow: /reportar\nDisallow: /api\n'
+  'User-agent: *\nDisallow: /admin\nDisallow: /auth\nDisallow: /reportar\nDisallow: /api\nDisallow: /conta\nDisallow: /saude\n'
 ));
 
 // os browsers pedem o ícone na raiz do site
 app.get('/favicon.ico', (req, res) => res.sendFile(path.join(__dirname, 'assets', 'images', 'favicon', 'favicon.ico')));
 
-// só estas pastas são públicas
+// estado do serviço para monitorização (Uptime Kuma, cron, balanceador): o site e a base respondem?
+const db = require('./configs/database');
+app.get('/saude', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    await db.query('select 1');
+    res.json({ estado: 'ok' });
+  } catch {
+    res.status(503).json({ estado: 'base de dados indisponível' });
+  }
+});
+
+// só estas pastas são públicas; em produção o browser guarda-as durante uma hora
 for (const pasta of ['css', 'js', 'images']) {
-  app.use(`/${pasta}`, express.static(path.join(__dirname, 'assets', pasta)));
+  app.use(`/${pasta}`, express.static(path.join(__dirname, 'assets', pasta), { maxAge: producao ? '1h' : 0 }));
 }
 
 // formulários pequenos: pedidos enormes são recusados antes de chegarem ao código

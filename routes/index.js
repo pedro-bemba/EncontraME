@@ -1,8 +1,8 @@
-const path = require('path');
 const express = require('express');
 const pessoas = require('../controllers/web/pessoas');
 const reportar = require('../controllers/web/reportar');
 const conta = require('../controllers/web/conta');
+const fotos = require('../controllers/web/fotos');
 const exigirUsuario = require('../middlewares/exigirUsuario');
 const receberFoto = require('../middlewares/receberFoto');
 const csrf = require('../middlewares/csrf');
@@ -10,7 +10,7 @@ const limitar = require('../middlewares/limitar');
 
 const router = express.Router();
 
-router.use('/fotos', express.static(path.join(__dirname, '..', 'assets', 'uploads', 'fotos')));
+router.get('/fotos/:nome', fotos.servir);
 router.get('/', pessoas.inicio);
 router.get('/reportar', exigirUsuario, reportar.formulario);
 // contra reportes em massa (spam) a partir de uma conta

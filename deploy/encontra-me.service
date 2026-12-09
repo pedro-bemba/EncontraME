@@ -1,0 +1,48 @@
+# Serviço systemd: arranca no boot, reinicia se falhar e corre com permissões mínimas.
+# Copiar para /etc/systemd/system/encontra-me.service e depois:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now encontra-me
+# Registos: journalctl -u encontra-me -f
+
+[Unit]
+Description=Encontra-me (pessoas desaparecidas)
+After=network-online.target mariadb.service
+Wants=network-online.target mariadb.service
+
+[Service]
+Type=simple
+User=encontra
+Group=encontra
+WorkingDirectory=/srv/encontra-me
+EnvironmentFile=/srv/encontra-me/.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node main.js
+Restart=on-failure
+RestartSec=5
+# dá tempo para terminar os pedidos em curso e fechar a base
+TimeoutStopSec=15
+
+# isolamento: só a pasta das fotos pode ser escrita
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/encontra-me/assets/uploads
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

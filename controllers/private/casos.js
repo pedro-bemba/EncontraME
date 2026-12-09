@@ -1,6 +1,8 @@
 const casos = require('../../services/casos');
 const seguranca = require('../../services/seguranca');
 const localizacoes = require('../../services/localizacoes');
+const notificacoes = require('../../services/notificacoes');
+const { enderecoDoSite } = require('../../services/site');
 const { encerrar } = require('../../middlewares/exigirAdmin');
 
 // volta à mesma página e filtros do painel; só endereços do painel são aceites
@@ -40,6 +42,7 @@ exports.mudarEstado = async (req, res, next) => {
       ? `Observação atualizada (${antes.estado}).`
       : `Estado: ${antes.estado} → ${req.body.estado}.`,
   });
+  notificacoes.estadoMudou(antes.id, antes.estado, enderecoDoSite(req));
   if (await seguranca.avaliarAlteracoes(req, adminId)) return encerrar(req, res);
 
   req.session.aviso = `Caso #${antes.id} atualizado para "${req.body.estado}".`;

@@ -1,7 +1,7 @@
 const recuperacao = require('../../services/recuperacao');
 const seguranca = require('../../services/seguranca');
 
-const enderecoDoSite = (req) => (process.env.SITE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
+const { enderecoDoSite } = require('../../services/site');
 
 exports.formulario = (req, res) => res.render('public/recuperar', { titulo: 'Recuperar a palavra-passe', enviado: false, erro: null, email: '' });
 

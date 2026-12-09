@@ -13,7 +13,7 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 const RAIZ = path.join(__dirname, '..');
-const BATERIAS = ['cidadao', 'policia', 'seguranca', 'paginacao', 'contas', 'agentes'];
+const BATERIAS = ['cidadao', 'policia', 'seguranca', 'paginacao', 'contas', 'agentes', 'fotos', 'notificacoes'];
 
 const portaLivre = () => new Promise((resolve) => {
   const s = net.createServer().listen(0, () => { const { port } = s.address(); s.close(() => resolve(port)); });

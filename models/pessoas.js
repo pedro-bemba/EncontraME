@@ -55,6 +55,17 @@ module.exports = {
     );
     return Number(total);
   },
+  // quem pode ver uma foto: pública enquanto o caso estiver aberto
+  async acessoAFoto(foto) {
+    const [[linha]] = await db.query(
+      `select p.id, p.usuario,
+              exists (select 1 from casos c where c.pessoa = p.id and c.estado = 'em andamento') as publica
+       from pessoas p where p.foto = ? limit 1`,
+      [foto]
+    );
+    return linha ? { ...linha, publica: Boolean(linha.publica) } : null;
+  },
+
   // os casos que um cidadão reportou, com o estado atual (sem a observação interna da polícia)
   async doUsuario(usuario) {
     const [linhas] = await db.query(

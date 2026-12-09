@@ -28,4 +28,11 @@ async function enviar({ para, assunto, texto }) {
   return true;
 }
 
-module.exports = { enviar };
+// para avisos: não atrasa a resposta e uma falha no envio não afeta o pedido
+function enviarEmSegundoPlano(mensagem) {
+  setImmediate(() => {
+    enviar(mensagem).catch((erro) => console.error(`[correio] falha ao enviar "${mensagem.assunto}":`, erro.message));
+  });
+}
+
+module.exports = { enviar, enviarEmSegundoPlano };
