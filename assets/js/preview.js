@@ -8,8 +8,8 @@ campo.addEventListener('change', () => {
   preview.hidden = true;
   if (!ficheiro) return;
 
-  if (!['image/jpeg', 'image/png'].includes(ficheiro.type) || ficheiro.size > 2 * 1024 * 1024) {
-    campo.setCustomValidity('Escolha uma foto JPG ou PNG até 2 MB.');
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(ficheiro.type) || ficheiro.size > 2 * 1024 * 1024) {
+    campo.setCustomValidity('Escolha uma foto JPG, PNG ou WebP até 2 MB.');
     campo.reportValidity();
     return;
   }

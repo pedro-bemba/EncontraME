@@ -4,15 +4,9 @@ const { randomUUID } = require('crypto');
 const pessoas = require('../../services/pessoas');
 const localizacoes = require('../../services/localizacoes');
 const { ErroDeValidacao } = require('../../services/erros');
+const fotos = require('../../services/fotos');
 
 const pasta = path.join(__dirname, '..', '..', 'assets', 'uploads', 'fotos');
-
-// confere o conteúdo do ficheiro, não apenas o nome
-function extensao(buffer) {
-  if (buffer.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))) return 'jpg';
-  if (buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) return 'png';
-  return null;
-}
 
 async function mostrar(res, { erro = null, dados = {}, status = 200 } = {}) {
   const [provincias, { municipios, bairros }] = await Promise.all([
@@ -30,8 +24,7 @@ exports.guardar = async (req, res) => {
   let destino;
   try {
     if (req.erroFoto) throw new ErroDeValidacao(req.erroFoto);
-    const ext = req.file && extensao(req.file.buffer);
-    if (!ext) throw new ErroDeValidacao('Escolha uma foto JPG ou PNG.');
+    if (!req.file) throw new ErroDeValidacao('Escolha uma foto JPG, PNG ou WebP.');
     if (!['familia', 'encarregado', 'outro'].includes(req.body.relacao)) {
       throw new ErroDeValidacao('Escolha a sua relação com a pessoa.');
     }
@@ -40,10 +33,12 @@ exports.guardar = async (req, res) => {
       throw new ErroDeValidacao('É necessário autorizar a publicação do seu contacto.');
     }
 
-    const foto = `${randomUUID()}.${ext}`;
+    // sem metadados (localização GPS incluída), endireitada, reduzida e em WebP
+    const imagem = await fotos.preparar(req.file.buffer);
+    const foto = `${randomUUID()}.webp`;
     await fs.mkdir(pasta, { recursive: true });
     destino = path.join(pasta, foto);
-    await fs.writeFile(destino, req.file.buffer);
+    await fs.writeFile(destino, imagem);
 
     const { nome, sobrenome, bi, aniversario, descricao, relacao, provincia, municipio, bairro } = req.body;
     const id = await pessoas.reportar(

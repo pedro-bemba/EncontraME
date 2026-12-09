@@ -1,8 +1,11 @@
+import { createRequire } from 'node:module';
+const sharp = createRequire(import.meta.url)('sharp');
 // Cidadão: "Os meus casos", fechar um caso, email, palavra-passe e recuperação por email.
 import { cliente, alerta } from './apoio/http.mjs';
 
 export const titulo = 'Contas dos cidadãos';
-const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4DwABAQEABRjYTgAAAABJRU5ErkJggg==', 'base64');
+// uma foto pequena, válida
+const PNG = await sharp({ create: { width: 64, height: 64, channels: 3, background: '#557799' } }).png().toBuffer();
 
 export default async function ({ B, dados, ok, consola }) {
   const c = cliente(B);

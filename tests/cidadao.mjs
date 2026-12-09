@@ -1,6 +1,9 @@
+import { createRequire } from 'node:module';
+const sharp = createRequire(import.meta.url)('sharp');
 // Lado do cidadão: criar conta, entrar, reportar um desaparecimento, ver a página da pessoa.
 export const titulo = 'Cidadão';
-const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4DwABAQEABRjYTgAAAABJRU5ErkJggg==', 'base64');
+// uma foto pequena, válida
+const PNG = await sharp({ create: { width: 64, height: 64, channels: 3, background: '#557799' } }).png().toBuffer();
 
 export default async function ({ B, ok }) {
 let cookie = '';

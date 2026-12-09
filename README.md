@@ -20,7 +20,7 @@ A plataforma aproxima familiares, cidadãos e polícia num só lugar onde se con
 - **Os meus casos** (`/conta`): o cidadão acompanha o estado do que reportou. Quando a pessoa aparece, indica que foi encontrada: o caso fecha e deixa de ser público, e a polícia pode reabri-lo.
 - **A minha conta:** alterar o email e a palavra-passe. Ao mudar a palavra-passe, as outras sessões terminam.
 - **Recuperação da palavra-passe por email:** a ligação é de uso único e vale 30 minutos. É preciso ter um email associado à conta.
-- Formulário para reportar um desaparecimento, com foto (JPG ou PNG, até 2 MB) e local (província, município e bairro, em cascata). A pessoa e o seu caso são gravados na mesma transação.
+- Formulário para reportar um desaparecimento, com foto (JPG, PNG ou WebP, até 2 MB) e local (província, município e bairro, em cascata). A pessoa e o seu caso são gravados na mesma transação.
 
 **Área da polícia** (só em computador)
 - Painel de casos por estado: `em andamento`, `resolvido`, `cancelado`, `falsamente reportado` e `arquivado`, com filtro por nome, província e município, e paginação (5 por página). Depois de guardar um caso, o agente volta à mesma página e aos mesmos filtros.
@@ -42,7 +42,7 @@ A plataforma aproxima familiares, cidadãos e polícia num só lugar onde se con
 | Vistas | EJS |
 | Base de dados | MariaDB / MySQL (`mysql2`) |
 | Sessões | `express-session`, guardadas na base de dados (tabela `sessoes`) |
-| Uploads | `multer` (em memória, gravados depois de validados) |
+| Uploads | `multer` (em memória) e `sharp` (fotos regravadas sem metadados, em WebP) |
 | Palavras-passe | `scrypt` do módulo `crypto` do Node |
 
 ## Requisitos
@@ -242,7 +242,9 @@ O pedido segue o caminho **rota → controller → service → model**. Só `ass
 | XSS (scripts injetados) | O EJS escapa todo o texto. A Content-Security-Policy só deixa correr scripts e estilos do próprio site. |
 | Clickjacking | `frame-ancestors 'none'` e `X-Frame-Options: DENY`. |
 | Injeção de SQL | Todas as consultas usam parâmetros, e os nomes de colunas vêm de listas fixas. |
-| Ficheiros maliciosos | As fotos são validadas pelo conteúdo (assinatura JPG/PNG) e gravadas com um nome aleatório. São servidas com `nosniff`. Limite de 2 MB e de campos no formulário. |
+| Ficheiros maliciosos | As fotos são validadas pelo conteúdo (assinatura JPG/PNG/WebP) e depois regravadas com o `sharp`, com um nome aleatório. Imagens com mais de 40 milhões de píxeis (imagens-bomba) são recusadas. São servidas com `nosniff`. Limite de 2 MB e de campos no formulário. |
+| Localização escondida nas fotos | Os telemóveis gravam no EXIF onde a foto foi tirada (muitas vezes a casa da família). Ao regravar, a foto perde todos os metadados (GPS, modelo do telemóvel, data). Também é endireitada, reduzida a 1200 px e convertida para WebP. Para limpar fotos antigas: `node scripts/limpar_metadados_fotos.js`. |
+| Fotos de casos encerrados | Enquanto o caso está aberto, a foto é pública. Depois de fechado, só a polícia e quem reportou a podem ver. |
 | Travessia de pastas | Só `css`, `js`, `images` e as fotos são públicas. Os caminhos com `..` são recusados. |
 | Redirecionamento para outro site | Depois do login, o destino só pode ser uma página deste site. |
 | Inundação de pedidos e spam | Limites por IP: 1200 pedidos/min no total, 120/min na API e 20 contas novas por hora. Cada conta pode fazer no máximo 20 tentativas de reporte por hora. Os pedidos grandes são recusados (50 KB nos formulários). |
@@ -281,7 +283,7 @@ npm test          # mostra só as falhas
 npm test -- --tudo  # mostra todas as verificações
 ```
 
-As verificações de ponta a ponta estão organizadas em seis baterias:
+As verificações de ponta a ponta estão organizadas em sete baterias:
 
 | Bateria | O que verifica |
 | --- | --- |
@@ -291,6 +293,7 @@ As verificações de ponta a ponta estão organizadas em seis baterias:
 | Paginação | As listas do painel e a API |
 | Contas dos cidadãos | Os meus casos, fechar um caso, email, palavra-passe e recuperação por email |
 | Gestão de agentes | Criar, palavra-passe temporária, redefinir, desativar e reativar |
+| Fotos | Remoção do GPS e de outros metadados, tamanho, WebP, imagens-bomba e quem vê a foto de um caso fechado |
 
 Os testes usam a base de dados do `.env`. Criam um agente, um cidadão e casos temporários e apagam-nos sempre no fim, incluindo as tentativas falhadas que bloqueariam o IP local. Cada bateria arranca o seu próprio servidor numa porta livre. Em produção (`NODE_ENV=production`) os testes recusam-se a correr.
 
