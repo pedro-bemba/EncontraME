@@ -7,16 +7,31 @@
 <main>
   <%- include('includes/carousel') %>
   <section id="casos">
-    <h2>Pessoas desaparecidas</h2>
-    <%- include('includes/searchBar') %>
-    <div class="grelha">
-      <% pessoas.forEach(item => { %><%- include('includes/cardContent', { item }) %><% }) %>
+    <div class="secao-titulo">
+      <h2>Pessoas desaparecidas</h2>
+      <p>Pesquise pelo nome ou filtre por província.</p>
     </div>
-    <% if (!pessoas.length) { %><p>Nenhum caso encontrado.</p><% } %>
+    <%- include('includes/searchBar') %>
+    <% if (pessoas.length > 4 && !q && !provincia && !municipio) { %>
+      <div class="carrossel carrossel--pessoas" data-carrossel data-rotulo="a página" data-intervalo="5000" aria-roledescription="carrossel" aria-label="Pessoas desaparecidas">
+        <div class="carrossel-pista">
+          <% pessoas.forEach(item => { %><%- include('includes/cardContent', { item }) %><% }) %>
+        </div>
+        <%- include('includes/carrosselControlos', { anterior: 'Pessoas anteriores', seguinte: 'Pessoas seguintes' }) %>
+      </div>
+    <% } else { %>
+      <div class="grelha">
+        <% pessoas.forEach(item => { %><%- include('includes/cardContent', { item }) %><% }) %>
+      </div>
+    <% } %>
+    <% if (!pessoas.length) { %><p class="vazio">Nenhum caso encontrado.</p><% } %>
   </section>
+  <%- include('includes/policia') %>
   <%- include('includes/comoFunciona') %>
   <%- include('includes/faq') %>
 </main>
 <%- include("includes/footer") %>
+<script src="/js/carrossel.js" defer></script>
+<script src="/js/localizacao.js" defer></script>
 </body>
 </html>

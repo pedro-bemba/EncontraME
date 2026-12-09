@@ -15,9 +15,12 @@ function extensao(buffer) {
 }
 
 async function mostrar(res, { erro = null, dados = {}, status = 200 } = {}) {
+  const [provincias, { municipios, bairros }] = await Promise.all([
+    localizacoes.provincias(),
+    localizacoes.opcoes(dados),
+  ]);
   res.status(status).render('public/reportar', {
-    titulo: 'Registar desaparecimento', erro, dados,
-    provincias: await localizacoes.provincias(),
+    titulo: 'Registar desaparecimento', erro, dados, provincias, municipios, bairros,
   });
 }
 
@@ -32,8 +35,9 @@ exports.guardar = async (req, res) => {
     if (!['familia', 'encarregado', 'outro'].includes(req.body.relacao)) {
       throw new ErroDeValidacao('Escolha a sua relação com a pessoa.');
     }
-    if (!(new Date(req.body.aniversario) <= new Date())) {
-      throw new ErroDeValidacao('Data de nascimento inválida.');
+
+    if (req.body.consentimento !== 'sim') {
+      throw new ErroDeValidacao('É necessário autorizar a publicação do seu contacto.');
     }
 
     const foto = `${randomUUID()}.${ext}`;
@@ -41,9 +45,9 @@ exports.guardar = async (req, res) => {
     destino = path.join(pasta, foto);
     await fs.writeFile(destino, req.file.buffer);
 
-    const { nome, sobrenome, bi, aniversario, descricao, relacao, provincia } = req.body;
+    const { nome, sobrenome, bi, aniversario, descricao, relacao, provincia, municipio, bairro } = req.body;
     const id = await pessoas.reportar(
-      { nome, sobrenome, bi, aniversario, descricao, relacao, provincia, foto },
+      { nome, sobrenome, bi, aniversario, descricao, relacao, provincia, municipio, bairro, foto },
       req.session.conta.id
     );
     res.redirect(`/pessoas/${id}`);

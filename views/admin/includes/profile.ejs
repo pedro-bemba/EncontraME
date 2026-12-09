@@ -1,0 +1,9 @@
+<% if (agente) { %>
+  <a class="perfil" href="/admin/perfil">
+    <span class="perfil-avatar" aria-hidden="true"><%= agente.nome[0] %><%= agente.sobrenome[0] %></span>
+    <span>
+      <span class="perfil-nome"><%= agente.nome %> <%= agente.sobrenome %></span>
+      <span class="perfil-nip">NIP <%= agente.nip %></span>
+    </span>
+  </a>
+<% } %>

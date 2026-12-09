@@ -76,6 +76,9 @@ create table administradores(
     foto varchar(255),
     senha varchar(255) not null,
     provincia int not null,
+    papel enum('agente','gestor') not null default 'agente',
+    ativo boolean not null default true,
+    trocar_senha boolean not null default false,
     criado_em timestamp not null default current_timestamp,
     atualizado_em timestamp not null default current_timestamp on update current_timestamp,
     foreign key (provincia) references provincias(id)
@@ -92,4 +95,41 @@ create table casos(
     atualizado_em timestamp not null default current_timestamp on update current_timestamp,
     foreign key (pessoa) references pessoas(id),
     foreign key (admin) references administradores(id)
+);
+
+-- registos de auditoria e segurança (pode ser executado sozinho numa base já existente)
+create table if not exists registos(
+    id bigint primary key auto_increment,
+    tipo varchar(50) not null,
+    gravidade enum('info','aviso','critico') not null default 'info',
+    admin int,
+    usuario int,
+    alvo varchar(255),
+    ip varchar(45),
+    detalhe varchar(500),
+    criado_em timestamp not null default current_timestamp,
+    index (tipo, criado_em),
+    index (ip, criado_em),
+    index (gravidade, criado_em),
+    foreign key (admin) references administradores(id) on delete set null,
+    foreign key (usuario) references usuarios(id) on delete set null
+);
+
+-- sessões de login (express-session), guardadas para sobreviverem a reinícios do servidor
+create table if not exists sessoes(
+    id varchar(128) primary key,
+    dados text not null,
+    expira bigint unsigned not null,
+    index (expira)
+);
+
+create table if not exists recuperacoes(
+    id int primary key auto_increment,
+    usuario int not null,
+    hash char(64) not null unique,
+    expira bigint unsigned not null,
+    usado_em timestamp null,
+    criado_em timestamp not null default current_timestamp,
+    index (usuario, criado_em),
+    foreign key (usuario) references usuarios(id) on delete cascade
 );

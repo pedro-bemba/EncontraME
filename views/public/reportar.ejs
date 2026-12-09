@@ -6,16 +6,29 @@
 <main>
   <% if (erro) { %><p role="alert"><strong><%= erro %></strong></p><% } %>
   <form class="formulario" action="/reportar" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
     <h1>Registar pessoa desaparecida</h1>
     <p>Comunique também o desaparecimento à polícia. A foto e a descrição ficam públicas; não escreva moradas nem contactos.</p>
     <label>Nome <input name="nome" value="<%= dados.nome %>" required maxlength="100"></label>
     <label>Sobrenome <input name="sobrenome" value="<%= dados.sobrenome %>" required maxlength="100"></label>
     <label>BI (opcional, não é publicado) <input name="bi" value="<%= dados.bi %>" maxlength="14"></label>
-    <label>Data de nascimento <input type="date" name="aniversario" value="<%= dados.aniversario %>" required></label>
+    <label>Data de nascimento <input type="date" name="aniversario" value="<%= dados.aniversario %>" required min="1900-01-01" max="<%= new Date().toISOString().slice(0, 10) %>"></label>
     <label>Província
-      <select name="provincia" required>
+      <select name="provincia" data-local="provincia" required>
         <option value="">Escolha</option>
         <% provincias.forEach(p => { %><option value="<%= p.id %>" <%= String(p.id) === dados.provincia ? 'selected' : '' %>><%= p.nome %></option><% }) %>
+      </select>
+    </label>
+    <label>Município (opcional)
+      <select name="municipio" data-local="municipio" <%= municipios.length ? '' : 'disabled' %>>
+        <option value="">Escolha a província primeiro</option>
+        <% municipios.forEach(m => { %><option value="<%= m.id %>" <%= String(m.id) === dados.municipio ? 'selected' : '' %>><%= m.nome %></option><% }) %>
+      </select>
+    </label>
+    <label>Bairro (opcional)
+      <select name="bairro" data-local="bairro" <%= bairros.length ? '' : 'disabled' %>>
+        <option value="">Escolha o município primeiro</option>
+        <% bairros.forEach(b => { %><option value="<%= b.id %>" <%= String(b.id) === dados.bairro ? 'selected' : '' %>><%= b.nome %></option><% }) %>
       </select>
     </label>
     <label>A sua relação
@@ -27,9 +40,13 @@
     </label>
     <label>Descrição <textarea name="descricao" rows="5" maxlength="2000"><%= dados.descricao %></textarea></label>
     <label>Foto (JPG ou PNG, até 2 MB) <input type="file" name="foto" accept="image/jpeg,image/png" required></label>
+    <img id="preview" class="preview" alt="Pré-visualização da foto" hidden>
+    <label class="linha"><input type="checkbox" name="consentimento" value="sim" required> Autorizo que o meu nome e telefone apareçam na página deste caso.</label>
     <button class="botao">Registar</button>
   </form>
 </main>
 <%- include("includes/footer") %>
+<script src="/js/preview.js"></script>
+<script src="/js/localizacao.js"></script>
 </body>
 </html>

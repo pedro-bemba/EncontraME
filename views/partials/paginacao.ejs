@@ -1,0 +1,23 @@
+<%# recebe "paginacao" (services/paginacao.js) e, opcional, "rotulo" (ex.: "casos") %>
+<% if (paginacao.totalPaginas > 1) { %>
+  <nav class="paginacao" aria-label="Paginação<%= locals.rotulo ? ` de ${rotulo}` : '' %>">
+    <p class="paginacao-resumo"><%= paginacao.de %>–<%= paginacao.ate %> de <%= paginacao.total %></p>
+    <ul>
+      <li>
+        <% if (paginacao.anterior) { %><a class="paginacao-passo" href="<%= paginacao.anterior %>" rel="prev">‹ Anterior</a>
+        <% } else { %><span class="paginacao-passo" aria-disabled="true">‹ Anterior</span><% } %>
+      </li>
+      <% paginacao.numeros.forEach(n => { %>
+        <li>
+          <% if (n.reticencias) { %><span class="paginacao-reticencias" aria-hidden="true">…</span>
+          <% } else if (n.atual) { %><span class="paginacao-numero" aria-current="page"><%= n.numero %></span>
+          <% } else { %><a class="paginacao-numero" href="<%= n.url %>" aria-label="Página <%= n.numero %>"><%= n.numero %></a><% } %>
+        </li>
+      <% }) %>
+      <li>
+        <% if (paginacao.seguinte) { %><a class="paginacao-passo" href="<%= paginacao.seguinte %>" rel="next">Seguinte ›</a>
+        <% } else { %><span class="paginacao-passo" aria-disabled="true">Seguinte ›</span><% } %>
+      </li>
+    </ul>
+  </nav>
+<% } %>

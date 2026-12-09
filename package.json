@@ -1,12 +1,14 @@
 {
   "name": "encontra_me",
   "version": "1.0.0",
-  "description": "",
+  "description": "Plataforma para divulgar, pesquisar e gerir casos de pessoas desaparecidas em Angola.",
   "main": "main.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node tests/correr.js",
     "start": "node main.js",
-    "dev": "nodemon -e js,json,ejs main.js"
+    "dev": "nodemon -e js,json,ejs main.js",
+    "seed:localizacoes": "node seeds/provincias.js && node seeds/municipios.js && node seeds/bairros.js",
+    "seed:demo": "node seeds/pessoas.js && node seeds/casos.js"
   },
   "keywords": [],
   "author": "",
@@ -17,9 +19,14 @@
     "ejs": "^7.0.2",
     "express": "^5.3.0",
     "express-session": "^1.19.0",
-    "mysql2": "^3.26.1"
+    "multer": "^2.5.0",
+    "mysql2": "^3.26.1",
+    "nodemailer": "^10.6.5"
   },
   "devDependencies": {
     "nodemon": "^3.1.11"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

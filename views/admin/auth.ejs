@@ -1,15 +1,31 @@
 <!DOCTYPE html>
 <html lang="pt">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administração</title><link rel="stylesheet" href="/css/public.css"></head>
-<body>
-<main>
-  <% if (erro) { %><p role="alert"><%= erro %></p><% } %>
-  <form class="formulario" action="/admin/entrar" method="post">
-    <h1>Administração</h1>
-    <label>Email <input type="email" name="email" required></label>
-    <label>Palavra-passe <input type="password" name="senha" required></label>
+<%- include('includes/head', { titulo: 'Entrar' }) %>
+<body class="admin-entrar">
+<main class="entrar-policia">
+  <header class="entrar-marca">
+    <img class="entrar-emblema" src="/images/logo/emblema.webp" alt="" width="96" height="96">
+    <p class="entrar-nome">Encontra-me</p>
+    <p class="entrar-area">Área da polícia</p>
+  </header>
+
+  <form class="formulario entrar-cartao" action="/admin/entrar" method="post">
+    <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+    <div class="entrar-titulo">
+      <h1>Entrar</h1>
+      <p>Acesso exclusivo para agentes autorizados. O agente que atualiza um caso fica identificado nesse caso.</p>
+    </div>
+    <% if (erro) { %><p class="entrar-erro" role="alert"><%= erro %></p><% } %>
+    <label>Email institucional <input type="email" name="email" required autocomplete="username" autofocus></label>
+    <label>Palavra-passe <input type="password" name="senha" required autocomplete="current-password"></label>
     <button class="botao">Entrar</button>
+    <p class="entrar-nota">Esqueceu a palavra-passe? Peça ao gestor da sua esquadra para a redefinir.</p>
   </form>
+
+  <p class="entrar-aviso">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 6v5.5c0 4.6 3.4 8.9 8 10 4.6-1.1 8-5.4 8-10V6z"/></svg>
+    Ligação monitorizada: as entradas e as tentativas falhadas ficam registadas.
+  </p>
 </main>
 </body>
 </html>

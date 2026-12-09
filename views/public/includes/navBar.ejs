@@ -1,13 +1,26 @@
-<nav class="nav">
-  <a class="marca" href="/">Encontra-me</a>
-  <div>
+<nav class="nav" data-menu>
+  <a class="marca" href="/">
+    <img class="marca-logo" src="/images/logo/emblema.webp" alt="" width="40" height="40">
+    Encontra-me
+  </a>
+  <div class="nav-links" id="nav-links">
     <a href="/#casos">Desaparecidos</a>
+    <a href="/#policia">Polícia</a>
     <a href="/#como-funciona">Como funciona</a>
     <a href="/#faq">Perguntas</a>
+  </div>
+  <div class="nav-conta">
+    <% if (locals.conta?.tipo === 'usuario') { %>
+      <a class="nav-meus-casos" href="/conta">Os meus casos</a>
+    <% } %>
     <% if (locals.conta) { %>
-      <form action="/auth/sair" method="post" style="display:inline"><button class="botao">Sair</button></form>
+      <form action="/auth/sair" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken() %>"><button class="botao botao--pequeno">Sair</button></form>
     <% } else { %>
-      <a class="botao" href="/auth">Entrar</a>
+      <a class="botao botao--pequeno" href="/auth">Entrar</a>
     <% } %>
   </div>
+  <button class="nav-menu" type="button" aria-controls="nav-links" aria-expanded="false" aria-label="Abrir menu" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="nav-menu-abrir" d="M4 7h16M4 12h16M4 17h16"/><path class="nav-menu-fechar" d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
 </nav>
+<script src="/js/menu.js" defer></script>

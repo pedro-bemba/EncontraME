@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt">
+<%- include('includes/head') %>
+<body class="admin">
+<%- include('includes/sideBar') %>
+<div class="admin-principal">
+  <%- include('includes/header', { cabecalho: motivo === 'criado' ? 'Agente criado' : 'Palavra-passe redefinida' }) %>
+  <main class="admin-main">
+    <section class="painel-bloco painel-estreito senha-temporaria">
+      <h2><%= novoAgente.nome %> <%= novoAgente.sobrenome %></h2>
+      <p class="nota">NIP <%= novoAgente.nip %> · <%= novoAgente.email %></p>
+      <p>Palavra-passe temporária:</p>
+      <p class="senha-temporaria-valor"><code><%= senha %></code></p>
+      <ul class="regras">
+        <li><strong>Só aparece agora.</strong> Não fica guardada; se a perder, redefina-a outra vez.</li>
+        <li>Entregue-a ao agente pessoalmente ou por um canal seguro, nunca por email ou mensagem num grupo.</li>
+        <li>Na primeira entrada, o agente tem de escolher uma palavra-passe nova.</li>
+      </ul>
+      <a class="botao" href="/admin/agentes">Voltar aos agentes</a>
+    </section>
+  </main>
+</div>
+</body>
+</html>

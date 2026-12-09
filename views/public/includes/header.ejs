@@ -1,6 +1,21 @@
 <header class="topo">
-  <h1>Ajude a trazer alguém de volta a casa</h1>
-  <p>Consulte os casos de pessoas desaparecidas em Angola.</p>
-  <p><a class="botao" href="/reportar">Registar pessoa desaparecida</a></p>
-  <% if (!locals.conta) { %><p><small>É necessário entrar na sua conta.</small></p><% } %>
+  <div class="topo-conteudo">
+    <span class="topo-selo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6c0 5 3.8 9.7 9 10 5.2-.3 9-5 9-10V6l-9-4Zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4-6.3 6.3Z"/></svg>
+      Em colaboração com a polícia
+    </span>
+    <h1>Ajude a trazer alguém de volta a casa</h1>
+    <p>Consulte os casos de pessoas desaparecidas em Angola. Cada caso é acompanhado por agentes da polícia, e qualquer informação pode fazer a diferença.</p>
+    <div class="topo-acoes">
+      <a class="botao botao--grande" href="/reportar">Registar pessoa desaparecida</a>
+      <a class="botao botao--contorno botao--grande" href="#casos">Ver casos</a>
+    </div>
+    <% if (!locals.conta) { %><p class="topo-nota">Para registar um caso é necessário <a href="/auth">entrar na sua conta</a>.</p><% } %>
+    <% if (locals.totais) { %>
+      <dl class="topo-numeros">
+        <div><dt>Casos em acompanhamento</dt><dd><%= totais['em andamento'] %></dd></div>
+        <div><dt>Pessoas encontradas</dt><dd><%= totais.resolvido %></dd></div>
+      </dl>
+    <% } %>
+  </div>
 </header>

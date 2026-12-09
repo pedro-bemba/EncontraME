@@ -10,9 +10,9 @@ async function semear() {
   await administradores.registar({
     nome: 'Admin', sobrenome: 'Principal', bi: '000000000LA000', nip: 'ADMIN-001',
     aniversario: '1990-01-01', telefone: '900000000',
-    email: ADMIN_EMAIL, senha: ADMIN_PASSWORD, provincia: luanda.id,
+    email: ADMIN_EMAIL, senha: ADMIN_PASSWORD, provincia: luanda.id, papel: 'gestor',
   });
-  console.log('Administrador criado.');
+  console.log('Gestor criado: pode criar os outros agentes em /admin/agentes.');
 }
 
 semear()

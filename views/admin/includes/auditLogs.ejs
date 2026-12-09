@@ -1,0 +1,24 @@
+<div class="tabela-registos" role="region" aria-label="Registos" tabindex="0">
+  <table>
+    <thead>
+      <tr><th>Quando</th><th>Gravidade</th><th>Evento</th><th>Detalhe</th><th>Quem</th><th>IP</th></tr>
+    </thead>
+    <tbody>
+      <% registos.forEach(r => { %>
+        <tr class="registo--<%= r.gravidade %>">
+          <td class="nowrap"><%= r.quando %></td>
+          <td><span class="gravidade gravidade--<%= r.gravidade %>"><%= { critico: 'Crítico', aviso: 'Aviso', info: 'Info' }[r.gravidade] %></span></td>
+          <td><%= tipos[r.tipo] || r.tipo %></td>
+          <td><%= r.detalhe || '' %><% if (r.alvo) { %> <span class="registo-alvo"><%= r.alvo %></span><% } %></td>
+          <td>
+            <% if (r.agente) { %><%= r.agente %> <small>(NIP <%= r.agente_nip %>)</small>
+            <% } else if (r.usuario_nome) { %><%= r.usuario_nome %> <small>(cidadão)</small>
+            <% } else { %>—<% } %>
+          </td>
+          <td class="nowrap"><code><%= r.ip || '—' %></code></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <% if (!registos.length) { %><p class="vazio">Sem registos com estes filtros.</p><% } %>
+</div>

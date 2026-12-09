@@ -2,5 +2,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= titulo %></title>
+  <meta name="description" content="<%= locals.partilha?.descricao || 'Encontra-me: consulte, pesquise e ajude a divulgar casos de pessoas desaparecidas em Angola, acompanhados pela polícia.' %>">
+  <% if (locals.partilha) { %>
+    <%# pré-visualização ao partilhar a ligação (WhatsApp, Facebook, X…) %>
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Encontra-me">
+    <meta property="og:locale" content="pt_AO">
+    <meta property="og:title" content="<%= partilha.titulo %>">
+    <meta property="og:description" content="<%= partilha.descricao %>">
+    <meta property="og:url" content="<%= partilha.url %>">
+    <meta property="og:image" content="<%= partilha.imagem %>">
+    <meta property="og:image:alt" content="Foto de <%= partilha.titulo %>">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="<%= partilha.url %>">
+  <% } %>
+  <%- include('../../partials/favicon') %>
   <link rel="stylesheet" href="/css/public.css">
 </head>

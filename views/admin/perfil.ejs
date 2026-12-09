@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt">
+<%- include('includes/head') %>
+<body class="admin">
+<%- include('includes/sideBar') %>
+<div class="admin-principal">
+  <%- include('includes/header', { cabecalho: 'O meu perfil' }) %>
+  <main class="admin-main">
+    <% if (aviso) { %><p class="aviso" role="status"><%= aviso %></p><% } %>
+    <% if (locals.trocarSenha) { %>
+      <p class="perfil-aviso" role="status"><strong>Escolha uma palavra-passe nova para continuar.</strong> A sua palavra-passe é temporária: até a trocar, só tem acesso a esta página.</p>
+    <% } %>
+    <% if (erro) { %><p class="entrar-erro" role="alert"><%= erro %></p><% } %>
+
+    <section class="perfil-cartao">
+      <span class="perfil-avatar perfil-avatar--grande" aria-hidden="true"><%= perfil.nome[0] %><%= perfil.sobrenome[0] %></span>
+      <div class="perfil-cabecalho">
+        <h2><%= perfil.nome %> <%= perfil.sobrenome %></h2>
+        <p><%= perfil.papel === 'gestor' ? 'Gestor' : 'Agente' %> · NIP <strong><%= perfil.nip %></strong> · <%= perfil.provincia_nome %></p>
+      </div>
+      <dl class="caso-dados perfil-dados">
+        <div><dt>Email</dt><dd><%= perfil.email %></dd></div>
+        <div><dt>Telefone</dt><dd><%= perfil.telefone %></dd></div>
+        <div><dt>BI</dt><dd><%= perfil.bi %></dd></div>
+        <div><dt>Nascimento</dt><dd><%= perfil.nascimento %></dd></div>
+        <div><dt>Na plataforma desde</dt><dd><%= perfil.desde %></dd></div>
+      </dl>
+    </section>
+
+    <section class="kpis" aria-label="Os meus casos">
+      <% estados.forEach(e => { %>
+        <div class="kpi kpi--<%= e.replace(/ /g, '-') %>"><p><%= rotulos[e] %></p><strong><%= meusCasos[e] || 0 %></strong></div>
+      <% }) %>
+    </section>
+    <p class="nota nota--topo">Casos em que foi o último agente a fazer uma atualização.</p>
+
+    <div class="seguranca-grelha">
+      <section class="painel-bloco">
+        <h2>Alterar palavra-passe</h2>
+        <form class="form-senha" action="/admin/perfil/senha" method="post">
+          <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+          <label><%= locals.trocarSenha ? 'Palavra-passe temporária' : 'Palavra-passe atual' %> <input type="password" name="atual" required autocomplete="current-password" <%= locals.trocarSenha ? 'autofocus' : '' %>></label>
+          <label>Nova palavra-passe <input type="password" name="nova" required minlength="12" autocomplete="new-password"></label>
+          <label>Confirmar nova palavra-passe <input type="password" name="confirmacao" required minlength="12" autocomplete="new-password"></label>
+          <p class="nota">Pelo menos 12 caracteres. Depois de <%= regras.senhaErradaNoPerfil.limite %> tentativas erradas a sessão é encerrada por segurança.</p>
+          <button class="botao">Guardar nova palavra-passe</button>
+        </form>
+      </section>
+      <section class="painel-bloco">
+        <h2>A minha atividade recente</h2>
+        <% if (atividade.length) { %>
+          <ul class="atividade">
+            <% atividade.forEach(r => { %>
+              <li class="registo--<%= r.gravidade %>">
+                <span class="gravidade gravidade--<%= r.gravidade %>"><%= { critico: 'Crítico', aviso: 'Aviso', info: 'Info' }[r.gravidade] %></span>
+                <div>
+                  <p><strong><%= tipos[r.tipo] || r.tipo %></strong><% if (r.alvo) { %> · <%= r.alvo %><% } %></p>
+                  <% if (r.detalhe) { %><p class="nota"><%= r.detalhe %></p><% } %>
+                  <p class="nota"><%= r.quando %> · IP <%= r.ip || '—' %></p>
+                </div>
+              </li>
+            <% }) %>
+          </ul>
+        <% } else { %>
+          <p class="nota">Ainda sem atividade registada.</p>
+        <% } %>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt">
+<%- include("includes/head") %>
+<body>
+<%- include("includes/navBar") %>
+<main>
+  <% if (enviado) { %>
+    <section class="formulario formulario--estreito" aria-live="polite">
+      <h1>Verifique o seu email</h1>
+      <p>Se existir uma conta com o email <strong><%= email %></strong>, enviámos uma ligação para escolher uma nova palavra-passe. A ligação vale durante 30 minutos e só pode ser usada uma vez.</p>
+      <p class="nota">Não recebeu nada? Veja a pasta de spam ou confirme se este é o email associado à sua conta.</p>
+      <a class="botao" href="/auth">Voltar a entrar</a>
+    </section>
+  <% } else { %>
+    <form class="formulario formulario--estreito" action="/auth/recuperar" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+      <h1>Recuperar a palavra-passe</h1>
+      <p>Indique o email associado à sua conta. Vamos enviar uma ligação para escolher uma nova palavra-passe.</p>
+      <% if (erro) { %><p role="alert"><%= erro %></p><% } %>
+      <label>Email <input type="email" name="email" value="<%= email %>" required maxlength="255" autocomplete="email" autofocus></label>
+      <button class="botao">Enviar ligação</button>
+      <p class="nota">Não associou um email à conta? Crie uma conta nova ou peça ajuda à polícia para acompanhar o seu caso.</p>
+    </form>
+  <% } %>
+</main>
+<%- include("includes/footer") %>
+</body>
+</html>

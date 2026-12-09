@@ -1,22 +1,32 @@
 <!DOCTYPE html>
 <html lang="pt">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Painel</title><link rel="stylesheet" href="/css/public.css"></head>
-<body>
-<main>
-  <h1>Casos: <%= estado %></h1>
-  <p><% estados.forEach(e => { %><a href="/admin?estado=<%= encodeURIComponent(e) %>"><%= e %></a> | <% }) %></p>
-  <% casos.forEach(c => { %>
-    <form class="formulario" action="/admin/casos/<%= c.id %>" method="post">
-      <h3><%= c.nome %> <%= c.sobrenome %></h3>
-      <select name="estado">
-        <% estados.forEach(e => { %><option <%= e === c.estado ? 'selected' : '' %>><%= e %></option><% }) %>
-      </select>
-      <input name="observacao" value="<%= c.observacao || '' %>" placeholder="Observação">
-      <button class="botao">Guardar</button>
-    </form>
-  <% }) %>
-  <% if (!casos.length) { %><p>Sem casos.</p><% } %>
-  <form action="/auth/sair" method="post"><button>Sair</button></form>
-</main>
+<%- include('includes/head') %>
+<%
+  const encerrados = totais.cancelado + totais['falsamente reportado'] + totais.arquivado;
+  const total = Object.values(totais).reduce((a, b) => a + b, 0);
+%>
+<body class="admin">
+<%- include('includes/sideBar') %>
+<div class="admin-principal">
+  <%- include('includes/header', { cabecalho: `Casos ${rotulos[estado].toLowerCase()}` }) %>
+  <main class="admin-main">
+    <% if (aviso) { %><p class="aviso" role="status"><%= aviso %></p><% } %>
+
+    <section class="kpis" aria-label="Resumo">
+      <div class="kpi kpi--andamento"><p>Em andamento</p><strong><%= totais['em andamento'] %></strong></div>
+      <div class="kpi kpi--resolvido"><p>Pessoas encontradas</p><strong><%= totais.resolvido %></strong></div>
+      <div class="kpi"><p>Encerrados sem resolução</p><strong><%= encerrados %></strong></div>
+      <div class="kpi"><p>Total de casos</p><strong><%= total %></strong></div>
+    </section>
+
+    <section class="casos" aria-label="Lista de casos">
+      <p class="casos-resumo"><%= paginacao.total %> caso<%= paginacao.total === 1 ? '' : 's' %><%= q || provincia || municipio ? ' encontrados com estes filtros' : '' %><%= paginacao.totalPaginas > 1 ? ` · página ${paginacao.atual} de ${paginacao.totalPaginas}` : '' %></p>
+      <% casos.forEach(c => { %><%- include('includes/caso', { c }) %><% }) %>
+      <% if (!casos.length) { %><p class="vazio">Sem casos neste estado.</p><% } %>
+      <%- include('../partials/paginacao', { paginacao, rotulo: 'casos' }) %>
+    </section>
+  </main>
+</div>
+<script src="/js/localizacao.js" defer></script>
 </body>
 </html>

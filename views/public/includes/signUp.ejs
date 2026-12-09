@@ -1,13 +1,14 @@
 <form class="formulario" action="/auth/registar" method="post">
+  <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
   <h2>Criar conta</h2>
-  <label>Nome completo <input name="nome_completo" required maxlength="150"></label>
-  <label>Telefone <input type="tel" name="telefone" required maxlength="20"></label>
-  <label>Email (opcional) <input type="email" name="email"></label>
-  <label>Data de nascimento <input type="date" name="aniversario" required></label>
+  <label>Nome completo <input name="nome_completo" value="<%= dados.nome_completo || '' %>" required maxlength="150" autocomplete="name"></label>
+  <label>Telefone <input type="tel" name="telefone" value="<%= dados.telefone || '' %>" placeholder="923 456 789" required maxlength="20" autocomplete="tel"></label>
+  <label>Email (opcional, permite recuperar a palavra-passe) <input type="email" name="email" value="<%= dados.email || '' %>" maxlength="255" autocomplete="email"></label>
+  <label>Data de nascimento <input type="date" name="aniversario" value="<%= dados.aniversario || '' %>" required min="1900-01-01" max="<%= new Date().toISOString().slice(0, 10) %>"></label>
   <label>Província
     <select name="provincia" required>
       <option value="">Escolha</option>
-      <% provincias.forEach(p => { %><option value="<%= p.id %>"><%= p.nome %></option><% }) %>
+      <% provincias.forEach(p => { %><option value="<%= p.id %>" <%= String(p.id) === dados.provincia ? 'selected' : '' %>><%= p.nome %></option><% }) %>
     </select>
   </label>
   <label>Palavra-passe <input type="password" name="senha" required minlength="8" autocomplete="new-password"></label>

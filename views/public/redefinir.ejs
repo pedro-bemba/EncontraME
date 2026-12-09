@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt">
+<%- include("includes/head") %>
+<body>
+<%- include("includes/navBar") %>
+<main>
+  <% if (valido) { %>
+    <form class="formulario formulario--estreito" action="/auth/redefinir" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+      <h1>Nova palavra-passe</h1>
+      <p>Escolha uma palavra-passe com pelo menos 8 caracteres. Depois de a guardar, as sessões abertas com a palavra-passe antiga terminam.</p>
+      <% if (erro) { %><p role="alert"><%= erro %></p><% } %>
+      <label>Nova palavra-passe <input type="password" name="nova" required minlength="8" autocomplete="new-password" autofocus></label>
+      <label>Confirmar nova palavra-passe <input type="password" name="confirmacao" required minlength="8" autocomplete="new-password"></label>
+      <button class="botao">Guardar palavra-passe</button>
+    </form>
+  <% } else { %>
+    <section class="formulario formulario--estreito">
+      <h1>Ligação inválida</h1>
+      <p>Esta ligação expirou ou já foi usada. As ligações valem durante 30 minutos e só uma vez.</p>
+      <a class="botao" href="/auth/recuperar">Pedir uma nova ligação</a>
+    </section>
+  <% } %>
+</main>
+<%- include("includes/footer") %>
+</body>
+</html>

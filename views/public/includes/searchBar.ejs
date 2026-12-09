@@ -1,9 +1,15 @@
 <form class="pesquisa" action="/" method="get">
   <input type="search" name="q" value="<%= q %>" placeholder="Nome da pessoa" aria-label="Nome">
-  <select name="provincia" aria-label="Província">
+  <select name="provincia" data-local="provincia" aria-label="Província">
     <option value="">Todas as províncias</option>
     <% provincias.forEach(p => { %>
       <option value="<%= p.id %>" <%= String(p.id) === provincia ? 'selected' : '' %>><%= p.nome %></option>
+    <% }) %>
+  </select>
+  <select name="municipio" data-local="municipio" aria-label="Município" <%= municipios.length ? '' : 'disabled' %>>
+    <option value="">Todos os municípios</option>
+    <% municipios.forEach(m => { %>
+      <option value="<%= m.id %>" <%= String(m.id) === municipio ? 'selected' : '' %>><%= m.nome %></option>
     <% }) %>
   </select>
   <button class="botao">Pesquisar</button>
